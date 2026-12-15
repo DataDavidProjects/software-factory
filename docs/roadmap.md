@@ -7,6 +7,7 @@ Each milestone is small, shippable and ends with a trial that a person sees befo
 | 0 | Prove it | Orca workers use the subscription; what to copy from reference factories; what a hand-run increment teaches | none (this file) |
 | 1a | Plugin shell | the factory installs as a plugin into existing repos and upgrades on its own release line, gated by validation and evals | `add-factory-plugin` |
 | 1b | Walking skeleton | plan, tickets, build, gate run end to end on Claude | `add-factory-core` |
+| 1c | Guardrails | a run is watchable and loops end in escalation | `add-factory-guardrails` |
 | 2 | Evidence and review | "done" means evidenced; tests stage and independent review | `add-factory-evidence-review` |
 | 3 | Discovery | wish, one-question interview, triage, confidence check, rolling increments | `add-factory-discovery` |
 | 4 | Value | "works" is separated from "worth keeping" | `add-factory-value` |

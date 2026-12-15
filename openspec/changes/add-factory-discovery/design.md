@@ -12,7 +12,7 @@ The user hates long planning with no feedback, and the factory is only worth its
 
 ## Decisions
 
-### D14. Wish, interview and confidence
+### D1. Wish, interview and confidence
 
 **Wish and interview.** The user gives one sentence. The interview stage delegates to the installed questioning skills (superpowers brainstorming, mattpocock grilling) with one rule from the factory: one question at a time, each with a recommended answer, at most a configured number of questions (default seven). Questions already answered by the wish, the repository's `AGENTS.md` or earlier answers are skipped. The target is a brief with six fields: outcome, actor, success criteria, constraints, non-goals, known risks. Fields still empty at the cap become listed assumptions. The brief is read back and the user confirms it.
 
@@ -30,11 +30,11 @@ A spike has a time box and a token box. Its code is thrown away; its answer and 
 
 This is the answer to long planning without feedback: the planner is allowed to be confident only for what it has tested, and everything else becomes a small experiment or a question.
 
-### D10. Triage before the factory
+### D2. Triage before the factory
 
 A fixed cost applies to every run: an Opus plan, a human approval, a gate and an Opus review. Below a size threshold that cost exceeds the work. `factory triage <task>` returns `use-factory`, `do-directly` or `needs-clarification`, using named rules: the task changes behaviour users or other modules see, spans more than one area, needs at least three acceptance criteria, needs a design decision, or touches a hold category (auth, payments, migrations, infrastructure). The first rule that matches decides, and a person can override the result either way. A `do-directly` result writes nothing into `.factory/`.
 
-### D12. Small increments, rolling-wave planning
+### D3. Small increments, rolling-wave planning
 
 Long plans decay: they are written before anything is learned. The factory plans one increment at a time.
 

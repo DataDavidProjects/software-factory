@@ -30,8 +30,7 @@
 - [ ] 4.4 Implement one child worktree per build ticket and the parallel worker cap; verify no two workers share a worktree and the cap holds with ten ready tickets.
 - [ ] 4.5 Implement the retry cap, the lost-worker handling and the escalate path; verify a lost worker is never marked passed and is not retried unless exit is confirmed.
 - [ ] 4.6 Implement the limit enforcement for turns, minutes and the optional budget estimate with the `paused` state, resume and stop; verify a limit change in configuration changes behavior without a code change, and a paused run starts no new worker.
-- [ ] 4.7 Implement the loop-guard rule table (repeat failure, review ping-pong, stage re-entry, spike loop, gate-block cap, stall, circuit breaker) with every threshold from configuration; verify each guard escalates, pauses or stops with a record and none retries silently.
-- [ ] 4.8 Implement the merge-approval gate; verify nothing is merged, pushed or deployed by any command.
+- [ ] 4.7 Implement the merge-approval gate; verify nothing is merged, pushed or deployed by any command.
 
 ## 5. Deterministic gate
 
@@ -41,8 +40,6 @@
 
 - [ ] 6.1 Implement the append-only dispatch and verdict records as versioned JSON lines with relative paths only; verify no absolute path or secret can be written.
 - [ ] 6.2 Implement the per-change report with counts and wall time per stage and ticket; verify against a recorded fixture run.
-- [ ] 6.3 Implement typed events, per-dispatch metrics with null for unavailable tokens and cost, and `factory status` derived from the record; verify a fixture run shows each ticket's last event and that a missing cost stays null.
-- [ ] 6.4 Implement the optional exporter port, off by default; verify no event leaves the machine without it.
 
 ## 7. Install and plugin
 

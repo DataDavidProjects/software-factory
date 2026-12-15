@@ -10,7 +10,7 @@ Milestone 4. A passing gate and an approving review answer "does it work". An AI
 
 ## Decisions
 
-### D15. Works is not valuable
+### D1. Works is not valuable
 
 The gate answers "does it work". A separate stage after the increment demo answers "is it worth keeping", because an AI will report a value it never measured.
 

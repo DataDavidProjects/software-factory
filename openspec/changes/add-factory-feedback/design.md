@@ -10,7 +10,7 @@ Milestone 5. The factory learns from its own runs. Signals are the person's deci
 
 ## Decisions
 
-### D11. Feedback system
+### D1. Feedback system
 
 Signals, from strongest to weakest:
 

@@ -12,13 +12,15 @@ You own one factory and improve it over time. You install it into any repository
 |---|---|
 | `docs/roadmap.md` | milestones and the milestone 0 tasks |
 | `docs/reuse-map.md` | what we reuse, copy or reimplement |
+| `docs/glossary.md` | the terms used across the specs |
 | `openspec/changes/` | one change per milestone, archived in order |
 
 | M | Change | Capabilities (specs) | Proves |
 |---|---|---|---|
 | 0 | none (`docs/roadmap.md`) | none | subscription use, runner choice, plugin facts, a hand-run increment |
 | 1a | `add-factory-plugin` | `factory-distribution` | install, pin, upgrade, rollback, release pipeline, public-repo hygiene |
-| 1b | `add-factory-core` | `factory-pipeline`, `factory-ticket-contract`, `factory-orca-runner`, `factory-gate`, `factory-project-install`, `factory-run-record`, `factory-loop-guard` | plan, tickets, build, gate end to end |
+| 1b | `add-factory-core` | `factory-pipeline`, `factory-ticket-contract`, `factory-orca-runner`, `factory-gate`, `factory-project-install`, `factory-run-record` | plan, tickets, build, gate end to end |
+| 1c | `add-factory-guardrails` | `factory-observability`, `factory-loop-guard` | a run is watchable from files and no loop runs silently |
 | 2 | `add-factory-evidence-review` | `factory-evidence`, `factory-review` | "done" means evidenced; independent review |
 | 3 | `add-factory-discovery` | `factory-discovery`, `factory-triage`, `factory-increments` | wish, interview, triage, confidence, rolling increments |
 | 4 | `add-factory-value` | `factory-value-check` | "works" is separated from "worth keeping" |

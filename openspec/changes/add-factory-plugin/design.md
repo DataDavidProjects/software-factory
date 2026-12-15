@@ -17,7 +17,7 @@ Facts from the official Claude Code docs that shape it:
 
 ## Decisions
 
-### P1. The factory is a plugin
+### D1. The factory is a plugin
 One repository is both the marketplace and the plugin. The plugin is the distribution unit; there is no separate tool install.
 
 ```
@@ -42,7 +42,7 @@ plugins/factory/
 
 `factory init` writes `factory.yaml` and `.factory/`, adds one pointer line to the project's `AGENTS.md`, and writes the marketplace registration into `.claude/settings.json`.
 
-### P2. Distribution, versions and upgrades
+### D2. Distribution, versions and upgrades
 | Layer | Lives in | Changes by |
 |---|---|---|
 | Factory code, prompts, skills, agents, hooks | the plugin | releases (tag `factory--vX.Y.Z`) |
@@ -58,7 +58,7 @@ plugins/factory/
 - **Compatibility:** `engines` pins the minimum Claude Code version, and `factory doctor` reports a mismatch.
 - **Link to the feedback loop:** in milestone 5 an approved improvement ships as a release, so the regression gate and the release pipeline are the same gate.
 
-### P3. Release quality pipeline
+### D3. Release quality pipeline
 | Layer | Tool | Blocks the release when |
 |---|---|---|
 | Structure | `claude plugin validate --strict` | any warning |
@@ -69,7 +69,7 @@ plugins/factory/
 
 Evals call real models, so each run has a cost cap. The docs show no hook grader, so hook behavior is tested through its effects on files. Releases are tagged; GitHub Releases hold the changelog; only the release tooling writes versions.
 
-### P4. Security
+### D4. Security
 Plugin hooks, scripts and MCP servers run outside the sandbox, so `bin/factory` stays small, reviewed and tested. Workers do not run in bypass mode by default: they run in `auto` or `acceptEdits` with an allowlist, one worktree per ticket and the owned-files check. M0 tests whether that is workable. The repository is public, so a check in the release pipeline fails on any absolute home path, email address or secret pattern, and no run data or project name is ever committed.
 
 ## Risks / Trade-offs

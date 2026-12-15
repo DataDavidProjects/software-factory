@@ -10,7 +10,7 @@ Milestone 2. It adds the tests stage, the evidence rules and the model review on
 
 ## Decisions
 
-### D13. Evidence, not claims
+### D1. Evidence, not claims
 
 AI often says that something works when it does not. The factory treats a claim as untrusted until evidence backs it.
 
@@ -22,7 +22,7 @@ AI often says that something works when it does not. The factory treats a claim 
 - **Flaky is not passed:** a check that gives different results on rerun is reported as flaky, not passed.
 - **Done means evidenced:** the ticket's done state requires the stored gate record, the scenario output and the verdict. Missing evidence is a failure, not a pass.
 
-### D5. Review is two layers with three outcomes
+### D2. Review is two layers with three outcomes
 
 1. **Gate (deterministic):** the project's configured commands for tests, types and lint, plus a check that changed files stay inside the ticket's owned files. Any failure sends the ticket back to build with the log. The model reviewer never sees a ticket that failed the gate.
 2. **Review (model):** judges intent, acceptance criteria and UX against the spec. Outcomes are `approve`, `reject` with notes, or `escalate` to a human. A reject returns to build, up to a configured retry cap, then escalates.

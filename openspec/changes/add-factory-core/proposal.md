@@ -22,8 +22,7 @@ Milestone 1b of the software factory (`docs/vision.md`). Before any clever stage
 - `factory-orca-runner`: Orca task graph, models, worktrees, caps, failures, merge approval.
 - `factory-gate`: deterministic gate commands and the owned-files check.
 - `factory-project-install`: init, configuration, agent port, doctor, plugin.
-- `factory-run-record`: typed events, metrics, live status, dispatch and decision records and the run report.
-- `factory-loop-guard`: configured guards against repeating failures, rework cycles, stalls and runaway runs.
+- `factory-run-record`: dispatch, decision and limit-pause records and the run report.
 
 ### Modified Capabilities
 
@@ -31,6 +30,7 @@ None.
 
 ## Impact
 
+- Observability and loop guards ship in the next change, `add-factory-guardrails` (1c); this change records enough for them to read.
 - Python 3.12 run through `uv`, strict typing, ports and adapters, prompts in YAML. 
 - Depends on the `orca`, `openspec`, `git` and `claude` CLIs, each behind a port and verified against the real CLI.
 - Adds `factory.yaml` and `.factory/` to adopting projects.
