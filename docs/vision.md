@@ -2,13 +2,45 @@
 
 The north star. One page; everything else links from here. Status: design only, nothing built.
 
+## The experience
+
+You own one factory and improve it over time. You install it into any repository as a Claude Code plugin, pin a version, and run it on work a real team would run through a normal flow. You state a wish, answer a few questions, approve a plan, and watch small verified increments arrive. The factory records what happened and proposes improvements to itself. You decide each one, and a release carries it to every project that chooses to upgrade.
+
+## Map of the docs and specs
+
 | Doc | What |
 |---|---|
-| `docs/roadmap.md` | milestones 0 to 5 and the M0 tasks |
+| `docs/roadmap.md` | milestones and the milestone 0 tasks |
 | `docs/reuse-map.md` | what we reuse, copy or reimplement |
-| `openspec/changes/add-factory-*` | one change per milestone, each with proposal, design, specs, tasks |
+| `openspec/changes/` | one change per milestone, archived in order |
+
+| M | Change | Capabilities (specs) | Proves |
+|---|---|---|---|
+| 0 | none (`docs/roadmap.md`) | none | subscription use, runner choice, plugin facts, a hand-run increment |
+| 1a | `add-factory-plugin` | `factory-distribution` | install, pin, upgrade, rollback, release pipeline, public-repo hygiene |
+| 1b | `add-factory-core` | `factory-pipeline`, `factory-ticket-contract`, `factory-orca-runner`, `factory-gate`, `factory-project-install`, `factory-run-record` | plan, tickets, build, gate end to end |
+| 2 | `add-factory-evidence-review` | `factory-evidence`, `factory-review` | "done" means evidenced; independent review |
+| 3 | `add-factory-discovery` | `factory-discovery`, `factory-triage`, `factory-increments` | wish, interview, triage, confidence, rolling increments |
+| 4 | `add-factory-value` | `factory-value-check` | "works" is separated from "worth keeping" |
+| 5 | `add-factory-feedback` | `factory-feedback-loop` | the factory proposes its own improvements |
+
+Each milestone ends with a trial you see before the next one starts. Code is written only for steps that hurt when done by hand.
+
+## Architecture in one picture
+
+```
+public repo = marketplace + plugin            each project
+  skills   one thin skill per stage    ->      .claude/settings.json   marketplace entry
+  agents   role + model in frontmatter         factory.yaml            version pin, config
+  hooks    block "done" without evidence       .factory/<change>/      run state as files
+  bin/factory  deterministic commands
+  prompts, templates, migrations        runner port: subagents | claude --bg | Orca
+```
+
+Skills steer, scripts enforce, hooks block. An agent never decides alone that a ticket passed.
 
 ## Principles
+
 
 0. **The factory is a Claude Code plugin with its own release line.** Projects install it from a public marketplace, pin a version and upgrade deliberately, so the factory improves through its own CI/CD without touching project source.
 
@@ -17,7 +49,7 @@ The north star. One page; everything else links from here. Status: design only, 
 3. **Evidence, not claims.** The factory runs the checks and stores the output. An agent's "it works" counts for nothing.
 4. **Works is not valuable.** A separate value stage tests whether the result changes anything against a baseline. Unmeasured value claims are listed as unproven.
 5. **Own it, compose where it helps.** Orca runs workers, OpenSpec holds specs, installed skills hold stage know-how, ICM keeps each worker's context small. Third-party factories are never run as dependencies: useful parts are copied after a license check (with a `NOTICE`) or reimplemented.
-6. **Claude only in v1,** on the subscription through Orca. The agent port stays for later.
+6. **Claude only in v1,** on the subscription. The agent port and the runner port stay open for later.
 7. **A person decides** at the plan gate, the merge gate and every change to the factory itself.
 
 ## The flow
@@ -68,25 +100,14 @@ Signals: your decisions at the gates (strongest), the value outcome after merge 
 
 | Need | Use |
 |---|---|
-| Workers, models, DAG, worktrees, gates | Orca |
+| Workers, models, DAG, worktrees, gates | the runner port: subagents (default), `claude --bg`, Orca; M0 picks |
 | Specs | OpenSpec |
 | Interview, TDD, review, QA, verification | installed skills: superpowers, mattpocock, gstack, `openspec-*` |
 | Small context per worker | `icm-architect` |
-| Whole-pipeline reference | `open-factory` (ludmal) and `zazencodes software-factory`: neither run yet, licenses unread. Copy parts if the license allows, else reimplement |
-| Patterns | SWE-AF (role map, FIX/APPROVE/BLOCK, issue advisor), Bernstein, Microsoft Conductor |
-
-## Design notes behind the factory
-
-These come from the owner's private notes, all unreviewed assumptions; the repository does not depend on them.
-
-| Topic | Notes |
-|---|---|
-| Pattern choice, agents | `LLM Application Pattern Choice`, `Agent Design Decisions` |
-| Factory itself | `Cloud Software Factory`, `Factory Self-Improvement Loop`, `Agent Harness and Durable State` |
-| Reviewer and evals | `Agent Eval Graders`, `Judge Evaluation with Refusal and Citation Tests`, `Eval Reliability pass@k and pass-all-k`, `Capability vs Regression Evals` |
-| Cost and safety | `AI Cost and Latency Controls`, `AI Guardrails and Fallbacks`, `AI Observability and LLMOps` |
-| Context | `Context Rot`, `Skill Progressive Disclosure`, `Folders Instead of Agents` |
-| Learning from failure | `Agents That Learn from Mistakes` |
+| Release practice | reimplemented from `superpowers` (MIT): one version file, bump script, drift audit, structure tests, separate evals |
+| Whole-pipeline references | `open-factory` (MIT reported; ideas: holdout scenarios, fix-round cap, circuit breaker) and `zazencodes` (GPL-3.0 reported; ideas only). Neither enforces gates in code; we do |
+| Concepts only | Claude Managed Agents (API-billed, so not a runtime): agent / environment / session split, versioned agent config, rubric plus separate grader with a hard iteration cap, per-run budget cap that pauses, typed events |
+| Patterns | SWE-AF (role map, FIX/APPROVE/BLOCK), Bernstein, Microsoft Conductor |
 
 ## Open risks
 
@@ -97,21 +118,9 @@ These come from the owner's private notes, all unreviewed assumptions; the repos
 - The triage rules and the regression-set size are first guesses.
 - The mutation spot check and scenario runs add cost per ticket.
 
-## Milestones
-
-| M | Name | Change |
-|---|---|---|
-| 0 | Prove it: subscription check, reuse spike, first increment by hand | `docs/roadmap.md` |
-| 1 | Plugin shell first (installable, versioned, upgradable, evaluated), then the walking skeleton | `add-factory-core` |
-| 2 | Evidence and review | `add-factory-evidence-review` |
-| 3 | Discovery: wish, interview, triage, confidence, increments | `add-factory-discovery` |
-| 4 | Value check | `add-factory-value` |
-| 5 | Feedback loop | `add-factory-feedback` |
-
-Each milestone ends with a trial the owner sees before the next one starts. Code is written only for steps that hurt when done by hand.
-
 ## Decisions still needed
 
 - Which small real feature, in which project, is the first increment (milestone 0).
-- Create the public GitHub repository: name, owner and license (nothing is created or pushed without your approval).
-- Whether `uv` is an acceptable prerequisite.
+- Whether to add a run budget with a pause state and typed event names to the run record (concepts from Managed Agents).
+- Which runner becomes the default after the milestone 0 comparison.
+
