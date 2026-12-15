@@ -22,7 +22,8 @@ Milestone 1b of the software factory (`docs/vision.md`). Before any clever stage
 - `factory-orca-runner`: Orca task graph, models, worktrees, caps, failures, merge approval.
 - `factory-gate`: deterministic gate commands and the owned-files check.
 - `factory-project-install`: init, configuration, agent port, doctor, plugin.
-- `factory-run-record`: dispatch and decision records and the run report.
+- `factory-run-record`: typed events, metrics, live status, dispatch and decision records and the run report.
+- `factory-loop-guard`: configured guards against repeating failures, rework cycles, stalls and runaway runs.
 
 ### Modified Capabilities
 

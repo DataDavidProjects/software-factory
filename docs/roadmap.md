@@ -24,7 +24,7 @@ Run these before archiving anything. Record results in `docs/`.
 - [ ] M0.2 Start one throwaway Orca worker with `--agent claude --model <haiku id> --effort low` in a scratch worktree and confirm from the Anthropic Console or the CLI's own usage output whether it consumed subscription limits or API credit; record the evidence and stop the project if it bills an API key.
 - [ ] M0.3 Record the Claude model ids and effort levels Orca accepts for `opus`, `sonnet` and `haiku`; Codex is deferred to a later change.
 - [ ] M0.4 Create a two-task Orca run with `--deps` and one decision gate by hand; record the exact commands, the receipts and how a finished or lost worker is reported, because the adapter will parse these.
-- [ ] M0.5 Check whether Orca exposes tokens or cost per worker; if not, record that the run record holds wall time and retry counts only.
+- [ ] M0.5 Check whether Orca or `claude -p --output-format json` exposes turns, tokens or cost per worker; if not, record that the run record holds wall time and retry counts only.
 
 ### Reuse spike
 
