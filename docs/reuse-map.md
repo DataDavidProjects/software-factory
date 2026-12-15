@@ -4,7 +4,7 @@ Sources: the project pages read by three subagents; third-party comparison lists
 
 | Need | Use | Why |
 |---|---|---|
-| Workers, models, DAG, worktrees, gates | **Orca** (installed) | Already does this; a second orchestrator would duplicate it. Agent Orchestrator (Apache-2.0, 15.9k stars), Vibe Kanban, Claude Squad, Emdash and Baton overlap and are not adopted. |
+| Workers, models, DAG, worktrees, gates | **Claude Code subagents** (baseline, needs only `claude`); **Orca** and `claude --bg` (optional adapters, chosen by `auto`) | Orca launches `claude` under the claude.ai login, so it uses the subscription and adds worktrees, a `--deps` task graph, a visible multi-worker UI and decision gates. It is not required: the factory supplies those features itself on the baseline. Agent Orchestrator (Apache-2.0, 15.9k stars), Vibe Kanban, Claude Squad, Emdash and Baton overlap and are not adopted. |
 | Specs | **OpenSpec** (installed, Thoughtworks Radar lists it) | Already in use by the owner. Spec Kit and BMAD are heavier or greenfield-leaning. |
 | Stage know-how | **Installed skills**: superpowers (TDD, writing-plans, subagent-driven-development, code review), mattpocock (tdd, grilling), gstack (plan-eng-review, review, qa), `openspec-*`, `jira-tickets` | Stage prompts delegate to these instead of re-writing them. |
 | Context discipline | **icm-architect** (installed, MIT method) | Stage contracts and link check; token efficiency. |
