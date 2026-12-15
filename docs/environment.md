@@ -1,0 +1,137 @@
+# Environment (checked 2026-12-15)
+
+## M0.1 Installed versions
+
+| Tool | Version | Note |
+|---|---|---|
+| orca | 1.4.310 | app running, runtime ready |
+| openspec | 1.12.0 | `validate --all --strict` passes |
+| claude | 2.1.346 | logged in with `claude.ai`, provider `firstParty`, plan `pro` |
+| uv | 0.9.17 | provides Python 3.13 |
+| python3 (system) | 3.10.16 | below the 3.12 convention; run the factory through `uv`, never the system Python |
+| git | 2.50.1 | |
+| node | 24.12.0 | |
+
+## M0.2 Subscription evidence (partial)
+
+- `claude auth status`: `authMethod: claude.ai`, `apiProvider: firstParty`, `subscriptionType: pro`.
+- `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` are not set in the shell.
+- `orca account list`: one managed Claude account, the claude.ai login, marked active.
+- Throwaway worker run (dispatch `ctx_e365b9face33`, `claude-haiku-5-5`, effort `low`): it started under the active claude.ai account, created `hello.txt` and ended `succeeded`. No API key variable was set.
+- Still open: Orca and the CLI expose no usage or cost readout, so consumption of subscription limits (not API credit) is confirmed only indirectly. Check the claude.ai usage page and the Anthropic Console for API charges once.
+
+## M0.3 Models and efforts Orca accepts for Claude
+
+Source: `orca agent models --agent claude --json`.
+
+| Alias | Model id | Efforts |
+|---|---|---|
+| opus | `claude-opus-5-5` | low, medium, high, xhigh, max |
+| sonnet | `claude-sonnet-5-5` | low, medium, high, xhigh, max |
+| haiku | `claude-haiku-5-5` | low, medium, high, xhigh, max |
+
+Bare aliases `opus`, `sonnet` and `haiku` are also accepted. `claude-haiku-4-5-20251001` takes no effort level.
+
+Orca is an optional adapter. Everything from here to the end of the Orca sections describes it only; the baseline runner is still to be proven (M0.20).
+
+## M0.4 Commands the optional Orca adapter will wrap
+
+`orca orchestration`: `run-create`, `task-create`, `worker-start` (`--spec`/`--task`, `--agent`, `--model`, `--effort`, `--worktree new-child`, `--deps`, `--retry-of`, `--keep-open`, `--json`), `worker-show`, `worker-read`, `worker-stop`, `gate-create`, `gate-resolve`, `ask`, `reply`. Recorded from the throwaway run:
+
+```
+orca repo add --path <git repo> --json
+orca orchestration run-create --objective <text> --json            -> {runId}
+orca orchestration worker-start --spec <text> --agent claude --model claude-haiku-5-5 \
+    --effort low --worktree new-child --repo path:<repo> --name <n> --task-title <t> --json
+    -> {dispatchId, taskId, runId, state: "ready", workspace, terminal, keptOpen}
+orca orchestration worker-show --dispatch <id> --json
+    -> {state: "succeeded", stage: "settled", settings.runtime.model/effort, liveness, terminalState}
+orca orchestration worker-read --dispatch <id>                     -> transcript text
+```
+
+- The worker reports completion itself with a `worker_done` message carrying `outcome`, `filesModified`, `taskId` and `dispatchId`; the coordinator is woken by it, so the adapter reads that message and confirms with `worker-show`.
+- Settings are echoed back (`configured` and `runtime`), so the adapter can verify the model and effort it asked for.
+- Not exposed: tokens, turns or cost. The run record holds wall time and retry counts only (M0.5).
+- A worker started in a new worktree stays open (`keptOpen: true`) until released.
+### Task graph and decision gate (run `run_7a0e2f9a307e`, two Haiku workers)
+
+```
+orca orchestration task-create --run <run> --task-title <t> --spec <text> [--deps '["<taskId>"]'] --json
+    -> {taskId}; status "ready" without deps, "pending" with unmet deps
+orca orchestration task-list --run <run> [--ready] --json     -> tasks[{id, status, title, deps}]
+orca orchestration worker-start --task <taskId> ...           (same flags as --spec)
+orca orchestration gate-create --task <taskId> --question <text> --options '["yes","no"]' --json
+    -> {gateId, status: "pending"}; the task becomes "blocked"
+orca orchestration gate-resolve --id <gateId> --resolution <text> --json
+    -> {status: "resolved"}; the task returns to "ready"
+```
+
+| Check | Observed |
+|---|---|
+| B declared `--deps [A]` | B is `pending`; only A is in `--ready` |
+| Start B before A is done | refused: `task_not_startable`, `unmetDependencies: [A]` |
+| A finishes | A `completed`, B flips to `ready` with no action from the coordinator |
+| `gate-create` on B | B becomes `blocked`; `worker-start` is refused with `task_not_startable` |
+| `gate-resolve` | B `ready` again; the worker then ran and B ended `completed` |
+
+- Each task got its own worktree and branch (`m0-a`, `m0-b`); each held only its own file, so workers do not share files.
+- A worktree branches from the base ref, so B did not see A's `a.txt`. A dependent ticket that needs A's code must branch from A's branch, or A must be merged first. The adapter must handle this (`--base-branch`).
+- Refusals return `ok: false` with a typed `error.code`, so the adapter can parse them.
+### Failed, stopped and abandoned workers (run `run_b762d005d08b`, three Haiku workers)
+
+| Case | Command | Dispatch state | Task status | Process |
+|---|---|---|---|---|
+| Worker reports failure | worker sends `worker_done --outcome failed` | `failed`, stage `settled` | `failed` | still `live` and idle until released |
+| Coordinator stops a worker | `worker-stop --dispatch <id>` | `stopped`, stage `process_stopped` | `blocked` | `liveness: exited`, terminal closed |
+| Coordinator abandons a worker | `worker-abandon --dispatch <id>` | `abandoned` | `blocked` | **still `live`**: "no process was stopped or deleted" |
+
+- A stop is not a failure: the task goes to `blocked`, not `failed`, so the adapter must map `stopped` and `abandoned` to a lost worker, never to passed.
+- **Abandon leaves a live process** that keeps spending subscription limits. `worker-stop` afterwards does nothing (`alreadySettled`), `worker-release` is refused (`identity_unproven`) and `terminal close` is unsupported for a chat worker. Only removing the worktree ended it. The adapter must use `worker-stop` for a stuck worker and never `worker-abandon` (spec: `factory-runner`, task 4.5a).
+- `worker-show` reports `liveness` (`live` or `exited`) and `activity` (for example "waiting on its background task ..."), so a stall guard can read it.
+- **Retry:** `worker-start --task <taskId> --retry-of <dispatchId> ...` works for a `failed` and a `blocked` (stopped) task and reuses the same worktree. `--retry-of` alone is refused (`Missing --task or --spec`).
+- A failed worker is still `live` after it reports; the adapter must release it, or live workers accumulate.
+
+## Findings that change the design
+
+- **Plan is `pro`.** Its rate-limit window is the tightest case, so default `max_parallel_workers` should start at 1 or 2 until measured.
+- **System Python is 3.10.** The package targets 3.12 and must be invoked through `uv`.
+
+## M0.20 Baseline runner proof (subagents, no Orca)
+
+Scratch repo, one coordinator `claude -p --model sonnet --effort low --permission-mode acceptEdits`, agents defined as `.claude/agents/*.md` with `model: haiku`. Same claude.ai login, no API key.
+
+| Contract item | Result | How |
+|---|---|---|
+| One worktree per ticket | works | agent frontmatter `isolation: worktree` gives each subagent its own worktree under `.claude/worktrees/agent-<id>` and its own branch `worktree-agent-<id>`; the subagent commits there |
+| Dependency: B starts from A's work | works, manually | `isolation: worktree` branches from `HEAD`, so the coordinator creates the worktree itself (`git worktree add .factory/wt-b -b ticket-b <A branch>`) and uses an agent without isolation told to work in that directory; B saw `a.txt`, and `git log` showed B's commit on top of A's |
+| Hook blocks a false "done" | works | `SubagentStop` hook (matcher = agent type) ran in the subagent's worktree and returned `{"decision":"block","reason":...}`; the subagent continued, created the missing file and finished; the hook ran twice (`stop_hook_active` false, then true) |
+| Stop a running worker | works | `Agent` with `run_in_background: true`, then `TaskStop` with the agent id; result `Successfully stopped`, status `killed`, `subagent_stats.killed.parent = 1`, and no `sleep 300` process was left. Caveats: it was stopped right after launch, so a stop mid-work is untested; and one `sleep 300` process was still visible for a few seconds after the stop and then exited, so the factory must poll liveness until `exited` and not trust the stop reply alone |
+| Failure and result reading | partial | the coordinator gets the subagent's final text; `--output-format json` adds `subagent_stats` (spawned, completed, failed, killed, refused) and per-model `modelUsage` |
+| Decision gate | factory-held | no native gate; the coordinator held it in its own logic. The factory must store the gate in the run record |
+
+Hook payload fields available to the gate script: `cwd` (the subagent's worktree), `agent_id`, `agent_type`, `last_assistant_message`, `agent_transcript_path`, `stop_hook_active`, `permission_mode`, `model`.
+
+### Findings
+
+- **Tokens are available on the baseline (answers M0.5 for this runner).** `modelUsage` reports input, output and cache tokens per model, and `subagent_stats` reports counts. `total_cost_usd` is a list-price estimate (`costBasis: list`), not a charge; the run record may store tokens and treat the dollar figure as an estimate only.
+- **`.claude/worktrees/` must be git-ignored.** `git add -A` in the scratch repo tried to add a subagent worktree as an embedded repository. `factory init` must add the path to `.gitignore`.
+- **A subagent can obey a hook over its ticket.** The ticket said "do not create any file"; the block reason made the subagent create `DONE.txt`. So the block reason must come from the gate, and the gate itself must check real evidence, never a file the agent can write.
+- **Worktrees are left behind.** Three worktrees stayed after the run; the factory must remove settled ones.
+- **Cost of a run is small:** about 25 s and about 5 turns for a coordinator plus two Haiku subagents.
+- **Not tested:** parallel subagents, a stop in the middle of real work, and a worker that crashes.
+
+## Parallel subagents on a Pro plan (2026-12-15)
+
+Scratch repo, coordinator `sonnet` low effort issuing all Agent calls in one message, each `builder` subagent (`haiku`, `isolation: worktree`) runs `sleep 20`, creates one file and commits. If the workers ran one after another, N workers would take about N x 20 s of sleep alone.
+
+| Workers | Wall time | Sub-agents completed / failed / refused | Haiku output tokens | Haiku input incl. cache |
+|---|---|---|---|---|
+| 1 | 35 s | 1 / 0 / 0 | 631 | 14,002 |
+| 2 | 36 s | 2 / 0 / 0 | 1,860 | 35,372 |
+| 3 | 37 s | 3 / 0 / 0 | 2,003 | 54,544 |
+
+- The workers ran in parallel: wall time stayed flat at about 36 s while the sleep time summed to 20, 40 and 60 s.
+- No rate-limit or usage-limit error, no `concurrency_limit` refusal, no retries. Each worker had its own worktree and branch, and every commit landed.
+- Haiku tokens grow about linearly with workers (about 14 k input and about 0.6 k to 2 k output tokens each for this tiny task). The Sonnet coordinator stayed near 45 k cached input and under 1 k output tokens.
+- Limits of this test: tiny tasks, three workers, one short window. A real ticket reads files, runs tests and retries, so it will use far more tokens per worker, and the Pro window is shared with your own Claude sessions. Parallelism is proven; the safe count for real work is not.
+- Decision: keep `max_parallel_workers` at 2 by default for Pro until the first real ticket shows its token use, and let a project raise it.
