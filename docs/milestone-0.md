@@ -19,9 +19,9 @@ Unblocks milestone 1 (install) and milestone 2 (walking skeleton).
 
 ### Plugin mechanics (blocks milestone 1)
 
-- [ ] M0.14 In a scratch repository commit `extraKnownMarketplaces` and `enabledPlugins` for a local test marketplace, open it as a second user would, and record exactly what appears and which command is still needed; verify against the docs.
-- [ ] M0.15 Check that `bin/factory` is on the PATH inside a subagent and a `claude --bg` session, and that `${CLAUDE_PLUGIN_ROOT}` resolves in a skill body.
-- [ ] M0.16 Write a `TaskCompleted` and a `SubagentStop` hook that run a failing test; verify both block a false "done", and record which exit or JSON form works.
+- [x] M0.14 (partial: headless needs two CLI commands; interactive prompt untested) In a scratch repository commit `extraKnownMarketplaces` and `enabledPlugins` for a local test marketplace, open it as a second user would, and record exactly what appears and which command is still needed; verify against the docs.
+- [x] M0.15 Check that `bin/factory` is on the PATH inside a subagent and a `claude --bg` session, and that `${CLAUDE_PLUGIN_ROOT}` resolves in a skill body.
+- [x] M0.16 Write a `TaskCompleted` and a `SubagentStop` hook that run a failing test; verify both block a false "done", and record which exit or JSON form works.
 - [ ] M0.17 Run one small ticket three ways (subagent, `claude --bg`, Orca worker); record wall time, rate-limit use, visibility and failure reporting, and record when `runner.default: auto` should prefer each; the baseline stays the one that needs nothing else.
 - [ ] M0.18 Run a worker in `auto` or `acceptEdits` with an allowlist and confirm it can finish a ticket without bypass mode; record what needed an allow rule.
 - [ ] M0.19 Run `claude plugin eval` on a stub plugin with one skill-trigger case; record the cost, the JSON shape and the exit codes.

@@ -135,3 +135,24 @@ Scratch repo, coordinator `sonnet` low effort issuing all Agent calls in one mes
 - Haiku tokens grow about linearly with workers (about 14 k input and about 0.6 k to 2 k output tokens each for this tiny task). The Sonnet coordinator stayed near 45 k cached input and under 1 k output tokens.
 - Limits of this test: tiny tasks, three workers, one short window. A real ticket reads files, runs tests and retries, so it will use far more tokens per worker, and the Pro window is shared with your own Claude sessions. Parallelism is proven; the safe count for real work is not.
 - Decision: keep `max_parallel_workers` at 2 by default for Pro until the first real ticket shows its token use, and let a project raise it.
+
+## Plugin mechanics (M0.14 to M0.16, 2026-12-15)
+
+Scratch plugin `factory-test` (one skill, one agent, `bin/factory`, hooks) in a local marketplace; `claude plugin validate` run on both. Headless runs used `claude -p` with `--permission-mode acceptEdits`.
+
+| Task | Result |
+|---|---|
+| M0.14 Commit `extraKnownMarketplaces` and `enabledPlugins`, open as a second user | **Not enough on its own in headless mode.** With only the committed project settings, the plugin did not load: no `factory` command and no `factory-test` skill. After `claude plugin marketplace add <source> --scope project` and `claude plugin install <plugin>@<marketplace> --scope project`, the plugin loaded, `factory` was on the PATH and the skill was listed. The interactive trust prompt (which may install from the settings alone) is untested. `docs` must say: two commands are needed in headless and CI use |
+| M0.15 `bin/factory` on the PATH inside a subagent | **Works** in the main session and inside a plugin subagent (`command -v factory` gave the plugin's `bin/factory`); the script ran with the project as its working directory |
+| M0.15 `${CLAUDE_PLUGIN_ROOT}` in a skill body | **Resolves** to the plugin directory when written in the skill text |
+| M0.16 `SubagentStop` plugin hook blocks a false "done" | **Works**: `{"decision":"block","reason":...}` on stdout, exit 0; the subagent continued and created the missing file; the hook ran twice, as before |
+| M0.16 `TaskCompleted` plugin hook blocks | **Works**: exit code 2 plus a message on stderr; `TaskUpdate` returned "TaskCompleted hook feedback: ... blocked", and the task stayed `pending`. Payload includes `task_id`, `cwd`, `session_id`, `hook_event_name` |
+
+### Findings
+
+- **`CLAUDE_PLUGIN_ROOT` is not set inside `bin/` scripts** (the script saw `unset`). It resolves in skill text and in the `command` of a hook entry, but a `bin/` script must find its own directory from `$0`.
+- **`bin/` is refused by claude.ai.** `claude plugin validate` warns that Claude Code loads plugins with files in `bin/`, but claude.ai does not. So the factory works in Claude Code only, which matches the scope, and the warning should be noted in the plugin docs.
+- **Quote the root in hook commands:** `"\"${CLAUDE_PLUGIN_ROOT}/hooks/gate.sh\""`; validate warns about paths with spaces otherwise.
+- **Plugin hooks apply to every session with the plugin enabled**, including headless ones, and a failing `TaskCompleted` hook blocks the model until it supplies evidence; the gate must therefore explain exactly what evidence it wants.
+- **Installing touches user-level state**: the install put a copy in the plugin cache and registered the marketplace; both were removed afterwards (`plugin uninstall`, `marketplace remove`, and the cache directory by hand, because `marketplace remove` left it).
+- **Not tested:** the interactive trust prompt, version pinning and upgrade of an installed plugin, `claude plugin eval` (M0.19), and a plugin hook with the agent running under `auto` mode (M0.18).
