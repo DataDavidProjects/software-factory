@@ -1,0 +1,8 @@
+schema: spec-driven
+
+context: |
+  Software factory: a project-agnostic, Claude-only pipeline run through Orca on a subscription.
+  Read docs/vision.md first, then docs/roadmap.md. One OpenSpec change per milestone, archived in order.
+  Conventions: Python 3.12, uv, strict typing, ports and adapters, one small function per if/for/try,
+  prompts in YAML files, no inline SQL, no module docstrings.
+  Principles: small verified increments; evidence not claims; works is not valuable; we own the system.
