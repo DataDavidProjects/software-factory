@@ -10,5 +10,5 @@
 
 ## 2. Trial
 
-- [ ] 2.1 On the first increment from group 1c, rate the result by hand and compare it with the stage's rating; record where the stage was wrong.
+- [ ] 2.1 On the first increment from the walking skeleton (milestone 2), rate the result by hand and compare it with the stage's rating; record where the stage was wrong.
 - [ ] 2.2 Run `openspec validate --strict`, the full `make check`, and archive the change only after the owner approves.

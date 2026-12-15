@@ -1,6 +1,6 @@
 ## Why
 
-Milestone 3. The factory should start from what the user wants, clarify it briefly, refuse tasks too small to justify it, and plan only what it can show evidence for, one small increment at a time. Long plans with no feedback decay.
+Milestone 5. The factory should start from what the user wants, clarify it briefly, refuse tasks too small to justify it, and plan only what it can show evidence for, one small increment at a time. Long plans with no feedback decay.
 
 ## What Changes
 

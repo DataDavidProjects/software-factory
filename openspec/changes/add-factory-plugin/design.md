@@ -1,6 +1,6 @@
 ## Context
 
-Milestone 1a of the software factory (see `docs/vision.md`). Before any stage exists, the factory must be installable into existing repositories as a versioned Claude Code plugin, upgradable on its own release line and checked by a release pipeline. This change builds only that shell: one skill and one command that prove install, pin, upgrade, rollback and release. Stages arrive in `add-factory-core` (1b).
+Milestone 1 of the software factory (see `docs/vision.md`). Before any stage exists, the factory must be installable into existing repositories as a versioned Claude Code plugin, upgradable on its own release line and checked by a release pipeline. This change builds only that shell: one skill and one command that prove install, pin, upgrade, rollback and release. Stages arrive in `add-factory-core` (1b).
 
 Facts from the official Claude Code docs that shape it:
 
@@ -56,7 +56,7 @@ plugins/factory/
 - **Rollback:** move the pin back to the previous `sha`. The docs name no rollback command, so this is verified in M0.
 - **Migrations:** the docs name no migration hook. A `SessionStart` hook compares `.factory/schema_version` with the plugin's schema and tells the person to run `factory upgrade`, which shows the diff, asks, applies versioned migrations and never touches project source.
 - **Compatibility:** `engines` pins the minimum Claude Code version, and `factory doctor` reports a mismatch.
-- **Link to the feedback loop:** in milestone 5 an approved improvement ships as a release, so the regression gate and the release pipeline are the same gate.
+- **Link to the feedback loop:** in milestone 7 an approved improvement ships as a release, so the regression gate and the release pipeline are the same gate.
 
 ### D3. Release quality pipeline
 | Layer | Tool | Blocks the release when |

@@ -1,12 +1,12 @@
 ## Context
 
-Milestone 4. A passing gate and an approving review answer "does it work". An AI will still report value it never measured, so this change adds a separate stage that answers "is it worth keeping". It extends the brief from `add-factory-discovery` with a value hypothesis and a baseline.
+Milestone 6. A passing gate and an approving review answer "does it work". An AI will still report value it never measured, so this change adds a separate stage that answers "is it worth keeping". It extends the brief from `add-factory-discovery` with a value hypothesis and a baseline.
 
 ## Goals / Non-Goals
 
 **Goals:** value claims need measurements against a baseline; unmeasured claims are listed as unproven; a person decides keep, rework or drop; the share of increments shipped without value is reported.
 
-**Non-Goals:** automatic reverts; changing the factory from the value result (milestone 5 consumes it).
+**Non-Goals:** automatic reverts; changing the factory from the value result (milestone 7 consumes it).
 
 ## Decisions
 

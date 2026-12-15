@@ -1,12 +1,12 @@
 ## Context
 
-Milestone 2. It adds the tests stage, the evidence rules and the model review on top of the walking skeleton from `add-factory-core`. The aim is that "done" means evidenced: AI often says something works when it does not, so the factory runs the checks, exercises the running app and uses fresh sessions that did not write the code. Evidence from the clippings: open-factory (fresh checkers, hidden scenarios, no weakening of checks) and the 123-round self-improvement study (agents optimise exactly what the evaluator measures).
+Milestone 4. It adds the tests stage, the evidence rules and the model review on top of the walking skeleton from `add-factory-core`. The aim is that "done" means evidenced: AI often says something works when it does not, so the factory runs the checks, exercises the running app and uses fresh sessions that did not write the code. Evidence from the clippings: open-factory (fresh checkers, hidden scenarios, no weakening of checks) and the 123-round self-improvement study (agents optimise exactly what the evaluator measures).
 
 ## Goals / Non-Goals
 
 **Goals:** a claim counts only with factory-captured evidence; the reviewer cannot approve past a failed gate; builders cannot see or weaken the checks.
 
-**Non-Goals:** judging whether the work is valuable (milestone 4); changing the factory from feedback (milestone 5).
+**Non-Goals:** judging whether the work is valuable (milestone 6); changing the factory from feedback (milestone 7).
 
 ## Decisions
 

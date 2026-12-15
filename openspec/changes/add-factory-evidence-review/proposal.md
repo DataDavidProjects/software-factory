@@ -1,6 +1,6 @@
 ## Why
 
-Milestone 2. AI often claims things work when they do not. The skeleton's gate only runs commands; this change makes "done" mean evidenced, adds the tests stage so acceptance tests exist before code, and adds an independent model review.
+Milestone 4. AI often claims things work when they do not. The skeleton's gate only runs commands; this change makes "done" mean evidenced, adds the tests stage so acceptance tests exist before code, and adds an independent model review.
 
 ## What Changes
 

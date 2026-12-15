@@ -1,6 +1,6 @@
 ## Why
 
-Milestone 5. The factory should improve from its own runs and from the owner's decisions, without ever editing its own safeguards. Repeated failures become proposals, a person decides, and changes ship as versioned, regression-gated releases.
+Milestone 7. The factory should improve from its own runs and from the owner's decisions, without ever editing its own safeguards. Repeated failures become proposals, a person decides, and changes ship as versioned, regression-gated releases.
 
 ## What Changes
 
@@ -22,5 +22,5 @@ None.
 
 ## Impact
 
-- Requires milestones 1 to 4 to have produced records.
+- Requires milestones 1 to 6 to have produced records.
 - Needs a regression set of past tickets with a hidden subset; its size is measured in the trial.

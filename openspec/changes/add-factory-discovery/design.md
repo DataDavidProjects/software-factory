@@ -1,6 +1,6 @@
 ## Context
 
-Milestone 3. It adds what happens before a plan and how the plan stays small: the wish, a one-question interview, a confirmed brief, triage, the confidence check with spikes, and rolling-wave increments with a demo gate. It depends on `add-factory-core` and `add-factory-evidence-review`.
+Milestone 5. It adds what happens before a plan and how the plan stays small: the wish, a one-question interview, a confirmed brief, triage, the confidence check with spikes, and rolling-wave increments with a demo gate. It depends on `add-factory-core` and `add-factory-evidence-review`.
 
 The user hates long planning with no feedback, and the factory is only worth its fixed cost for work a team would run through a normal flow, so this change both narrows what enters and shortens what is planned.
 
@@ -8,7 +8,7 @@ The user hates long planning with no feedback, and the factory is only worth its
 
 **Goals:** start from the user's wish; ask one question at a time; refuse simple tasks; build only what the planner can show evidence for; plan one increment at a time.
 
-**Non-Goals:** the value hypothesis and value check (milestone 4); learning from runs (milestone 5).
+**Non-Goals:** the value hypothesis and value check (milestone 6); learning from runs (milestone 7).
 
 ## Decisions
 

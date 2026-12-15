@@ -7,7 +7,7 @@
 
 - [ ] 2.1 Implement the `assumptions.md` format, the evidence rule and the result function returning `go`, `spike-first` or `ask-more`; verify an assumption backed only by an agent statement is rated unknown.
 - [ ] 2.2 Implement spike tickets with a time box and token box, answer capture and worktree removal; verify spike code is never merged.
-- [ ] 2.3 Run the confidence check on the first increment from group 1c; record whether it caught a wrong assumption the hand run found.
+- [ ] 2.3 Run the confidence check on the first increment from the walking skeleton (milestone 2); record whether it caught a wrong assumption the hand run found.
 
 ## 3. Triage
 

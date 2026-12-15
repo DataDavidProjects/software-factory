@@ -1,6 +1,6 @@
 ## Why
 
-Milestone 1a of the software factory (`docs/vision.md`). The factory must be installable into existing repositories and improve on its own release line before any stage exists. The owner wants one factory, improved over time, used across many repositories.
+Milestone 1 of the software factory (`docs/vision.md`). The factory must be installable into existing repositories and improve on its own release line before any stage exists. The owner wants one factory, improved over time, used across many repositories.
 
 ## What Changes
 

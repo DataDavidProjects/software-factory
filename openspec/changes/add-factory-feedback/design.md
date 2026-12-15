@@ -1,6 +1,6 @@
 ## Context
 
-Milestone 5. The factory learns from its own runs. Signals are the person's decisions at the gates, the value outcome after merge and the run record. Evidence from the clippings: the Warp factory loop, AgentDevel (release engineering with flip-centered gating), the 123-round study (agents optimise what the evaluator measures), Reflexion and Voyager (lessons and skill libraries), and the Schmid talk on evals for skills. The brain-stack decision log supplies the ledger design.
+Milestone 7. The factory learns from its own runs. Signals are the person's decisions at the gates, the value outcome after merge and the run record. Evidence from the clippings: the Warp factory loop, AgentDevel (release engineering with flip-centered gating), the 123-round study (agents optimise what the evaluator measures), Reflexion and Voyager (lessons and skill libraries), and the Schmid talk on evals for skills. The brain-stack decision log supplies the ledger design.
 
 ## Goals / Non-Goals
 

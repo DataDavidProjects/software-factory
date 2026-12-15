@@ -1,6 +1,6 @@
 ## Why
 
-Milestone 4. A passing gate answers "does it work", not "is it worth keeping". AI reports value it never measured, so a separate stage tests value against a baseline and a person decides.
+Milestone 6. A passing gate answers "does it work", not "is it worth keeping". AI reports value it never measured, so a separate stage tests value against a baseline and a person decides.
 
 ## What Changes
 
