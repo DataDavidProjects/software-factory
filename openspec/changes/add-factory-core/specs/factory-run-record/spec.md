@@ -14,6 +14,13 @@ The system SHALL store records as versioned JSON lines that are never rewritten 
 - **WHEN** a record is written
 - **THEN** file references are relative to the repository root
 
+### Requirement: Limit pauses are recorded
+The system SHALL append a record whenever a run pauses or resumes because of a limit, naming the limit, its configured value, the observed value and the person's decision.
+
+#### Scenario: Pause and resume
+- **WHEN** a run pauses at a limit and a person resumes it
+- **THEN** the record holds the pause, the limit, the decision and the resume, in order
+
 ### Requirement: Human decisions are recorded
 The system SHALL record each human decision at a gate or escalation with the decision, the reason and the artifact it concerns.
 

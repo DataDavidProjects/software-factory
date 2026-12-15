@@ -29,12 +29,20 @@ The system SHALL run each build worker in its own child worktree and SHALL never
 - **WHEN** three build workers run at once
 - **THEN** each has a separate worktree and a separate branch
 
-### Requirement: Parallelism and retries are capped
-The system SHALL enforce the configured maximum of parallel workers and the configured retry count per ticket.
+### Requirement: Limits are configured and enforced
+The system SHALL read every limit (parallel workers, retries per ticket, turns per worker, minutes per ticket and per run, and an optional budget estimate) from configuration, SHALL hold no limit as a literal in code, and SHALL enforce each one.
 
 #### Scenario: Parallel limit
 - **WHEN** ten tickets are ready and the limit is three
 - **THEN** at most three workers run and the rest start as workers finish
+
+#### Scenario: Limit reached pauses the run
+- **WHEN** a run reaches a configured limit and `on_limit` is `pause`
+- **THEN** the run enters a paused state, records which limit was reached and the progress so far, and starts no new worker until a person resumes, raises the limit or stops it
+
+#### Scenario: Limit overridden per stage
+- **WHEN** a stage sets its own limit in `factory.yaml`
+- **THEN** that stage uses it and all other stages keep the default
 
 #### Scenario: Retry cap
 - **WHEN** a ticket fails its gate more times than the retry cap

@@ -4,7 +4,7 @@
 - [ ] 1.2 Add immutable domain types for stages, tickets, verdicts, gate results, run state and dispatch records; verify unit tests cover valid construction and every rejected invalid state.
 - [ ] 1.3 Add the ICM stage templates (`CONTEXT.md`, shared references) and the init step that copies them; verify the link check passes on a fresh init and fails when an input is renamed.
 - [ ] 1.4 Add the prompt loader and one YAML file per stage prompt with placeholders; verify a missing placeholder and an unknown placeholder both fail loudly.
-- [ ] 1.5 Add the layered configuration loader with shipped defaults, project overrides and unknown-key rejection; verify partial overrides keep defaults.
+- [ ] 1.5 Add the layered configuration loader with shipped defaults (including every limit), project and per-stage overrides and unknown-key rejection; verify no limit, model id or command is a literal in code; verify partial overrides keep defaults.
 
 ## 2. State and pipeline rules
 
@@ -29,7 +29,8 @@
 - [ ] 4.3 Build the task graph from the ticket set with dependencies and per-stage model and effort; verify the commands produced for a three-ticket example.
 - [ ] 4.4 Implement one child worktree per build ticket and the parallel worker cap; verify no two workers share a worktree and the cap holds with ten ready tickets.
 - [ ] 4.5 Implement the retry cap, the lost-worker handling and the escalate path; verify a lost worker is never marked passed and is not retried unless exit is confirmed.
-- [ ] 4.6 Implement the merge-approval gate; verify nothing is merged, pushed or deployed by any command.
+- [ ] 4.6 Implement the limit enforcement for turns, minutes and the optional budget estimate with the `paused` state, resume and stop; verify a limit change in configuration changes behavior without a code change, and a paused run starts no new worker.
+- [ ] 4.7 Implement the merge-approval gate; verify nothing is merged, pushed or deployed by any command.
 
 ## 5. Deterministic gate
 

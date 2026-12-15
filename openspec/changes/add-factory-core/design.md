@@ -79,9 +79,19 @@ stages:
   retro:   { agent: claude, model: sonnet, effort: medium }
 gates:
   commands: [ "make check" ]
-limits:
+limits:                          # every cap is configuration; a stage may override it
   max_parallel_workers: 3
+  max_retries_per_ticket: 2
+  max_turns_per_worker: 40
+  max_minutes_per_ticket: 30
+  max_minutes_per_run: 240
+  max_budget_usd: null            # optional client-side estimate; unset by default
+  on_limit: pause                 # pause | stop
 ```
+
+The numbers above are examples; the shipped defaults are set by the milestone 0 measurements. No limit, model id, command or threshold is a literal in code: the code reads a typed configuration object and enforces it. Configuration lives in `defaults.yaml` (shipped) and `factory.yaml` (project); logic lives in Python. On a subscription the binding constraint is the rate-limit window, so time, turns, workers and retries are the primary caps and the dollar figure is only an optional estimate.
+
+A run that reaches a limit enters a `paused` state, not a failed one: it records which limit, the progress so far and what resuming would cost, and waits for a person to raise the limit, resume or stop.
 
 The file holds aliases (`opus`, `sonnet`, `haiku`), and the agent adapter resolves an alias to the provider's model id.
 
