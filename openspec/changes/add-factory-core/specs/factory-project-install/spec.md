@@ -34,7 +34,7 @@ The system SHALL start every worker through one agent port, SHALL ship only a Cl
 - **THEN** loading the configuration fails and names the stage
 
 ### Requirement: Environment check
-The system SHALL provide a `factory doctor` command that verifies the Orca, OpenSpec, git and chosen agent CLIs and reports each result.
+The system SHALL provide a `factory doctor` command that verifies the OpenSpec, git and chosen agent CLIs, the subscription login and the absence of an API key, and reports each result.
 
 #### Scenario: Missing CLI
 - **WHEN** a configured agent's CLI is not installed
@@ -46,3 +46,18 @@ The system SHALL ship a Claude Code plugin whose skills each trigger one stage a
 #### Scenario: Skill triggers stage
 - **WHEN** a user invokes the plan skill
 - **THEN** it runs the plan stage through `factory` and does not duplicate the stage rules in the skill text
+
+### Requirement: Stage roles are profiles
+The system SHALL define each stage's worker by a role profile of model, effort, skills and context, SHALL default the skills to the stage's delegated installed skill and the context to the stage's ICM contract, and SHALL let a project add skills and context files per stage in `factory.yaml`.
+
+#### Scenario: Project adds a skill to one stage
+- **WHEN** a project lists an extra installed skill under the build stage
+- **THEN** only build workers receive it and every other stage is unchanged
+
+#### Scenario: Unknown skill
+- **WHEN** a profile names a skill that is not installed
+- **THEN** loading the configuration fails and names the stage and the skill
+
+#### Scenario: Worker gets only its own context
+- **WHEN** a worker starts for a stage
+- **THEN** it receives that stage's context files and none from other stages
