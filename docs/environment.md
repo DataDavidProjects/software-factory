@@ -216,3 +216,20 @@ Findings:
 - A scratch repository ran `factory init`, was committed and cloned; in the clone the committed settings alone did not install the plugin, but the project start-up hook printed the install command once. After `marketplace add` and `install` in the clone, `factory doctor` reported every check ok.
 - `claude plugin eval` on the factory plugin: two cases, three runs each, score 1.0, about 0.37 USD list-price estimate per run of the suite. A first draft used a regex grader that was too specific for a free-text answer and failed at random; graders for model text must test something the answer must contain.
 - `engines` in `plugin.json` passes `claude plugin validate --strict`.
+
+## Task 1.6 dry run against a local bare repository
+
+Local bare repo `remote.git`, tags `factory--v0.1.0` and `factory--v0.1.1` pushed to it (the real `origin` was never touched), two scratch projects, all removed afterwards.
+
+| Step | Result |
+|---|---|
+| Release 0.1.0 and 0.1.1 | `release.cli tag` ran every check including evals, then created the tag locally |
+| Install into two scratch repos | `factory init`, `marketplace add`, `plugin install`; `factory doctor` reported every check ok |
+| Move the pin to `>=0.1.1,<0.2.0`, run `factory upgrade` | the plan was shown; declining left `factory.yaml` byte for byte unchanged; `--yes` and a typed `y` applied schema 1 to 2 |
+| Roll back: plugin 0.1.0, pin `>=0.1.0,<0.1.1` | `check` stopped with both versions while the pin was wrong, and passed once the pin was moved back |
+
+Findings:
+- **`marketplace add` rejects `file://` and `git+file://` URLs** ("Invalid marketplace source format"). Only `owner/repo`, `https://...` and paths are accepted, so the dry run used a clone of the bare repo checked out at the tag as a directory marketplace. A directory marketplace is read in place, so both projects saw the same version; per-project version pinning through a git `ref` is not verified until a real remote exists.
+- **The first headless session after `plugin install` did not have `factory` on its PATH**; the next session did. Retest on a real install before relying on a same-session first run.
+- **A project hook cannot see the plugin `bin/` on PATH**, so `command -v factory` printed the install reminder even when installed. The reminder now asks `claude plugin list --json` (about 1 s) and is silent when the plugin is installed for this project or for the user.
+- **Rolling back to 0.1.0 cannot report a newer project schema**, because that release predates the check; the check exists from 0.1.1 on.
