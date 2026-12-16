@@ -1,0 +1,17 @@
+{
+  "name": "factory-market",
+  "owner": {
+    "name": "software-factory"
+  },
+  "plugins": [
+    {
+      "name": "factory",
+      "source": "./plugins/factory",
+      "description": "A software factory: plan, tickets, tests, build, gate, review.",
+      "author": {
+        "name": "Software Factory contributors"
+      }
+    }
+  ],
+  "description": "Marketplace for the software factory Claude Code plugin."
+}

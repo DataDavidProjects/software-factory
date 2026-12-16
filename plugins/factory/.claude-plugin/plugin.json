@@ -1,0 +1,12 @@
+{
+  "name": "factory",
+  "version": "0.1.0",
+  "description": "A software factory: plan, tickets, tests, build, gate, review.",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Software Factory contributors"
+  },
+  "engines": {
+    "claude-code": ">=2.1.275"
+  }
+}
