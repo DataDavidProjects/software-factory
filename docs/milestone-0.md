@@ -23,7 +23,7 @@ Unblocks milestone 1 (install) and milestone 2 (walking skeleton).
 - [x] M0.15 Check that `bin/factory` is on the PATH inside a subagent and a `claude --bg` session, and that `${CLAUDE_PLUGIN_ROOT}` resolves in a skill body.
 - [x] M0.16 Write a `TaskCompleted` and a `SubagentStop` hook that run a failing test; verify both block a false "done", and record which exit or JSON form works.
 - [ ] M0.17 Run one small ticket three ways (subagent, `claude --bg`, Orca worker); record wall time, rate-limit use, visibility and failure reporting, and record when `runner.default: auto` should prefer each; the baseline stays the one that needs nothing else.
-- [ ] M0.18 Run a worker in `auto` or `acceptEdits` with an allowlist and confirm it can finish a ticket without bypass mode; record what needed an allow rule.
+- [ ] M0.18 Run a worker in `auto` or `acceptEdits` with an allowlist and confirm it can finish a ticket without bypass mode; record what needed an allow rule. (baseline passed in M0.10: acceptEdits plus an allowlist ran unattended; the plugin hooks case is untested)
 - [ ] M0.19 Run `claude plugin eval` on a stub plugin with one skill-trigger case; record the cost, the JSON shape and the exit codes.
 
 ## Research track
@@ -41,6 +41,6 @@ The M0.7 decisions follow the rule in `docs/reuse-map.md`: no file is copied wit
 
 ### First increment by hand
 
-- [ ] M0.10 Pick one small real feature in one project and run it as the walking-skeleton increment with the installed skills and no factory code: a one-paragraph roadmap, a short interview, one OpenSpec change, a confidence check, two or three tickets, tests first, a gate, a review and a demo.
-- [ ] M0.11 For every step write down where a claim was made without evidence and what evidence would have caught it; verify the list becomes the first set of gate checks.
+- [x] M0.10 Pick one small real feature in one project and run it as the walking-skeleton increment with the installed skills and no factory code: a one-paragraph roadmap, a short interview, one OpenSpec change, a confidence check, two or three tickets, tests first, a gate, a review and a demo.
+- [x] M0.11 For every step write down where a claim was made without evidence and what evidence would have caught it; verify the list becomes the first set of gate checks.
 - [ ] M0.12 Hold a short retro with the owner after the demo and record what the plan got wrong; verify the notes feed the next increment's plan.
