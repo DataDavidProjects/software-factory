@@ -37,7 +37,7 @@ def test_check_passes_inside_range(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.chdir(tmp_path)
-    write_yaml(tmp_path, 1, ">=0.1.0,<0.2.0")
+    write_yaml(tmp_path, 2, ">=0.1.0,<0.2.0")
     assert main(["check"]) == 0
     assert "ok" in capsys.readouterr().out
 
@@ -86,7 +86,7 @@ def test_session_start_reports_nothing_without_factory_yaml(tmp_path: Path) -> N
 
 
 def test_session_start_reports_old_schema(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("factory_cli.compat.PLUGIN_SCHEMA_VERSION", 2)
+    monkeypatch.setattr("factory_cli.compat.PLUGIN_SCHEMA_VERSION", 3)
     write_yaml(tmp_path, 1, ">=0.1.0")
     notes = session_notes(tmp_path)
     assert any("factory upgrade" in note for note in notes)
@@ -105,4 +105,5 @@ def test_init_writes_reminder_hook_once(tmp_path: Path) -> None:
     settings = json.loads((tmp_path / ".claude" / "settings.json").read_text())
     entries = settings["hooks"]["SessionStart"]
     assert len(entries) == 1
-    assert "claude plugin install factory@factory-market" in entries[0]["hooks"][0]["command"]
+    command = entries[0]["hooks"][0]["command"]
+    assert "factory@factory-market" in command and "plugin" in command

@@ -42,8 +42,21 @@ def run_doctor(_: list[str]) -> int:
     return EXIT_FAILED if doctor_cmd.has_failure(results) else EXIT_OK
 
 
-def run_upgrade(_: list[str]) -> int:
-    print(upgrade_cmd.run_upgrade())
+def ask_confirmation(plan: str) -> bool:
+    print(plan)
+    try:
+        answer = input("apply? [y/N] ")
+    except EOFError:
+        return False
+    return answer.strip().lower() == "y"
+
+
+def confirmer(args: list[str]) -> upgrade_cmd.Confirm:
+    return (lambda _plan: True) if "--yes" in args else ask_confirmation
+
+
+def run_upgrade(args: list[str]) -> int:
+    print(upgrade_cmd.run_upgrade(Path.cwd(), confirmer(args)))
     return EXIT_OK
 
 
@@ -59,7 +72,10 @@ def run_session_start(_: list[str]) -> int:
 
 
 def print_usage(_: list[str]) -> int:
-    print("usage: factory --version | init --source S | doctor | check | upgrade", file=sys.stderr)
+    print(
+        "usage: factory --version | init --source S | doctor | check | upgrade [--yes]",
+        file=sys.stderr,
+    )
     return EXIT_USAGE
 
 
