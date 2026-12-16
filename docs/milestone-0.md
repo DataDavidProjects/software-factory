@@ -24,7 +24,7 @@ Unblocks milestone 1 (install) and milestone 2 (walking skeleton).
 - [x] M0.16 Write a `TaskCompleted` and a `SubagentStop` hook that run a failing test; verify both block a false "done", and record which exit or JSON form works.
 - [ ] M0.17 Run one small ticket three ways (subagent, `claude --bg`, Orca worker); record wall time, rate-limit use, visibility and failure reporting, and record when `runner.default: auto` should prefer each; the baseline stays the one that needs nothing else.
 - [ ] M0.18 Run a worker in `auto` or `acceptEdits` with an allowlist and confirm it can finish a ticket without bypass mode; record what needed an allow rule. (baseline passed in M0.10: acceptEdits plus an allowlist ran unattended; the plugin hooks case is untested)
-- [ ] M0.19 Run `claude plugin eval` on a stub plugin with one skill-trigger case; record the cost, the JSON shape and the exit codes.
+- [x] M0.19 Run `claude plugin eval` on a stub plugin with one skill-trigger case; record the cost, the JSON shape and the exit codes.
 
 ## Research track
 

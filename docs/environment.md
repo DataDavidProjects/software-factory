@@ -190,3 +190,23 @@ Findings:
 | Whole feature | "exit code is the contract" | no test ran the installed `factory` process | an end-to-end test through the real entry point |
 
 Retro (M0.12) is for the owner after reading this section.
+
+## M0.19: `claude plugin eval` on a stub plugin
+
+Stub plugin with one skill that returns a secret phrase, one case (`evals/smoke/prompt.md` plus graders), run with `--no-publish --trust-plugin`.
+
+| Check | Result |
+|---|---|
+| Case layout | `evals/<case>/prompt.md` (front matter: `max_turns`, `allowed_tools`) and `graders/*.md` (front matter: `type`, `weight`, plus type fields). `claude plugin eval init --bare <name>` scaffolds it |
+| Grader types | `regex`, `tool_order`, `tool_used`, `file_exists`, `llm`, `baseline`. An unknown type fails loading with the valid list |
+| Passing run | exit 0; with-and-without arms: score 1 with the plugin, 0 without, `delta: 1`. Wall time 16 s, `costUsd` 0.17 (list-price estimate, not billed) |
+| Failing run | exit 1 when a case scores below `--threshold` (default 1.0) |
+| Cost cap | `--max-cost-usd` is checked before each run, so one run can overshoot; exit stayed 1 from the threshold, and `partial` was false with a single run |
+| JSON shape | `schemaVersion`, `claudeVersion`, `durationSeconds`, `costUsd`, `partial`, `suite`, `cases[].arms.{with,without}[]` (score, passed, turns, costUsd, judgeCostUsd), `cases[].aggregates`, `aggregates` (casesTotal, casesPassed, overallScore, overallPassRate, meanDelta) |
+| Subscription | ran on the claude.ai login with no API key set; the default LLM grader is Haiku |
+
+Findings:
+- **Publishing is on by default** when the account supports it: the HTML report is sent to claude.ai. Always pass `--no-publish` (private repos, CI), and say so in the release docs.
+- **The default is a with-without run**, so every case runs twice; `tool_used: Skill` then counts as an indicator, not a score. Use `--ablation none` to halve the cost.
+- **`--runs` did not change `runsPerCase`** (still 3 in the JSON) though the run count dropped; read per-arm entries, not that field.
+- **Fits the release gate** of `add-factory-plugin`: exit code 1 below threshold, JSON for the report, a cost ceiling. The factory's own stage evals (`add-factory-evals`) stay separate: this tool checks that skills trigger and answer, not that a stage passes tickets.
