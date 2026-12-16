@@ -210,3 +210,9 @@ Findings:
 - **The default is a with-without run**, so every case runs twice; `tool_used: Skill` then counts as an indicator, not a score. Use `--ablation none` to halve the cost.
 - **`--runs` did not change `runsPerCase`** (still 3 in the JSON) though the run count dropped; read per-arm entries, not that field.
 - **Fits the release gate** of `add-factory-plugin`: exit code 1 below threshold, JSON for the report, a cost ceiling. The factory's own stage evals (`add-factory-evals`) stay separate: this tool checks that skills trigger and answer, not that a stage passes tickets.
+
+## M1 checks (tasks 1.1 to 1.8)
+
+- A scratch repository ran `factory init`, was committed and cloned; in the clone the committed settings alone did not install the plugin, but the project start-up hook printed the install command once. After `marketplace add` and `install` in the clone, `factory doctor` reported every check ok.
+- `claude plugin eval` on the factory plugin: two cases, three runs each, score 1.0, about 0.37 USD list-price estimate per run of the suite. A first draft used a regex grader that was too specific for a free-text answer and failed at random; graders for model text must test something the answer must contain.
+- `engines` in `plugin.json` passes `claude plugin validate --strict`.

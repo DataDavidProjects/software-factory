@@ -54,7 +54,7 @@ plugins/factory/
 - **Versions:** `version` in `plugin.json` is the single source. A project pins a tag or commit `sha`. Updates reach a project only when it moves its pin.
 - **Channels:** two marketplaces from the same repository, `stable` and `latest`. The owner's own projects follow `latest` to dogfood a change before it is promoted.
 - **Rollback:** move the pin back to the previous `sha`. The docs name no rollback command, so this is verified in M0.
-- **Migrations:** the docs name no migration hook. A `SessionStart` hook compares `.factory/schema_version` with the plugin's schema and tells the person to run `factory upgrade`, which shows the diff, asks, applies versioned migrations and never touches project source.
+- **Migrations:** the docs name no migration hook. A `SessionStart` hook compares `schema_version` in `factory.yaml` with the plugin's schema and tells the person to run `factory upgrade`, which shows the diff, asks, applies versioned migrations and never touches project source.
 - **Compatibility:** `engines` pins the minimum Claude Code version, and `factory doctor` reports a mismatch.
 - **Link to the feedback loop:** in milestone 7 an approved improvement ships as a release, so the regression gate and the release pipeline are the same gate.
 
