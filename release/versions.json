@@ -1,0 +1,6 @@
+{
+  "json_fields": [
+    { "file": "plugins/factory/.claude-plugin/plugin.json", "key": "version" }
+  ],
+  "changelog": "CHANGELOG.md"
+}
