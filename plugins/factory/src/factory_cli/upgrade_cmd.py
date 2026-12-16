@@ -24,8 +24,7 @@ def run_upgrade(root: Path, confirm: Confirm) -> str:
     pending = pending_migrations(config.schema_version, PLUGIN_SCHEMA_VERSION)
     if not pending:
         return "nothing to upgrade: the project matches the installed factory"
-    plan = describe_plan(pending)
-    if not confirm(plan):
-        return f"{plan}\ndeclined: no file was changed"
+    if not confirm(describe_plan(pending)):
+        return "declined: no file was changed"
     apply_all(ProjectPaths(root), pending)
-    return f"{plan}\napplied: schema is now {PLUGIN_SCHEMA_VERSION}"
+    return f"applied: schema is now {PLUGIN_SCHEMA_VERSION}"

@@ -51,8 +51,13 @@ def ask_confirmation(plan: str) -> bool:
     return answer.strip().lower() == "y"
 
 
+def accept_all(plan: str) -> bool:
+    print(plan)
+    return True
+
+
 def confirmer(args: list[str]) -> upgrade_cmd.Confirm:
-    return (lambda _plan: True) if "--yes" in args else ask_confirmation
+    return accept_all if "--yes" in args else ask_confirmation
 
 
 def run_upgrade(args: list[str]) -> int:

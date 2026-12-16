@@ -22,8 +22,14 @@ def old_project(root: Path) -> Path:
 
 def test_upgrade_shows_declines_and_changes_nothing(tmp_path: Path) -> None:
     path = old_project(tmp_path)
-    message = run_upgrade(tmp_path, lambda _plan: False)
-    assert "runner.default" in message and "declined" in message
+    shown: list[str] = []
+
+    def decline(plan: str) -> bool:
+        shown.append(plan)
+        return False
+
+    message = run_upgrade(tmp_path, decline)
+    assert "runner.default" in shown[0] and "declined" in message
     assert path.read_text() == OLD_YAML
 
 
