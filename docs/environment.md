@@ -156,3 +156,37 @@ Scratch plugin `factory-test` (one skill, one agent, `bin/factory`, hooks) in a 
 - **Plugin hooks apply to every session with the plugin enabled**, including headless ones, and a failing `TaskCompleted` hook blocks the model until it supplies evidence; the gate must therefore explain exactly what evidence it wants.
 - **Installing touches user-level state**: the install put a copy in the plugin cache and registered the marketplace; both were removed afterwards (`plugin uninstall`, `marketplace remove`, and the cache directory by hand, because `marketplace remove` left it).
 - **Not tested:** the interactive trust prompt, version pinning and upgrade of an installed plugin, `claude plugin eval` (M0.19), and a plugin hook with the agent running under `auto` mode (M0.18).
+
+## M0.10: one real feature by hand (`factory gate`)
+
+Feature: a CLI that runs configured checks, prints a table, writes a JSON report and exits 0, 1 or 2. Built in a scratch repo (`/private/tmp/factory-m0-10`, not kept) with `claude -p` workers, one git worktree per ticket, no factory code. Plan, tickets and a validated OpenSpec change were written first; tests were written before the code and seen failing.
+
+| Step | Model | Wall time | Output tokens | Result |
+|---|---|---|---|---|
+| T1 tests | Sonnet | 26 s | 3,865 | red as expected |
+| T1 build | Haiku | 26 s | 3,938 | 31 tests, ruff, mypy pass first run |
+| T2 tests | Sonnet | 32 s | 3,418 | red |
+| T2 build | Haiku | 37 s | 6,701 | 51 tests pass first run |
+| T3 tests | Sonnet | 32 s | 5,229 | red |
+| T3 build | Haiku | 41 s | 6,345 | 70 tests pass first run |
+| Review | Opus | 34 s | 2,265 | 6 findings |
+
+Findings:
+- **Haiku pass rate: 3 of 3 tickets on the first attempt**, when the tests exist first and the gate (pytest, ruff, mypy strict) is in the prompt. No escalation was needed. Sample is tiny and the tickets were small.
+- **Cost shape:** each worker read about 130k to 185k cached tokens (CLI context plus project) and wrote 4k to 7k tokens. Cache reads dominate, so per-ticket cost is set by context size, not by code written. Total for the feature: about 28k output tokens across 7 calls, roughly 4 minutes of worker time. Real quota use still needs the claude.ai usage page (M0.2).
+- **`claude -p` reports a Haiku line on every call** (about 1.3k input tokens), even for Sonnet and Opus runs, so per-model sums must not double count it.
+- **Permissions:** `--permission-mode acceptEdits` with an allowlist of `uv run`, `git status` and `git diff` ran unattended in every worker. This answers M0.18 for the baseline.
+- **A dependent ticket** needed the rebase onto its dependency's branch before its tests could import the dependency. Parallel starts of T1 and T2 were unsafe because T2's tests import T1's model.
+- **The independent review earned its cost.** Opus found real defects the gate passed: an uncaught `UnicodeDecodeError` in config loading, a table column that runs together on long names, an unhandled error writing the JSON report, two untested `ValueError` paths, no test that the process exit code equals `main()`'s return, and inline `if` use against the style rule.
+
+### M0.11: claims made without evidence, and the check that would have caught each
+
+| Where | Claim | Evidence that was missing | Gate check |
+|---|---|---|---|
+| Test writers | "tests cover the ticket" | no coverage or mutation measure; the review found 3 untested paths | coverage threshold on new files; mutation or seeded-bug check |
+| Builders | "all pass" | none missing: pytest, ruff, mypy were run by the factory, not trusted | keep: gate runs the checks itself |
+| Builders | style rules followed | style was not checked mechanically; 5 inline-`if` lines slipped through | a style check in the gate (lint rule or script) |
+| Plan | "confidence: high" | no check that error paths were listed | a ticket must list its error paths and each needs a test |
+| Whole feature | "exit code is the contract" | no test ran the installed `factory` process | an end-to-end test through the real entry point |
+
+Retro (M0.12) is for the owner after reading this section.
