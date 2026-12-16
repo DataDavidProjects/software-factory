@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+from factory_cli.templates import template_text
+
 MARKETPLACE_NAME = "factory-market"
 PLUGIN_ID = f"factory@{MARKETPLACE_NAME}"
 
@@ -35,7 +37,5 @@ def install_command() -> str:
 
 
 def reminder_command() -> str:
-    return (
-        "command -v factory >/dev/null 2>&1 || "
-        f"echo 'factory plugin not installed: run {install_command()}'"
-    )
+    script = template_text("plugin_check.py")
+    return f"python3 -c '{script}'"
