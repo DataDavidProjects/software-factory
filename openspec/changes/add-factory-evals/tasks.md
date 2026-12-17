@@ -30,15 +30,15 @@
 
 ## 6. Run records as the primary evidence
 
-- [ ] 6.1 Implement the run-record reader (dispatch, ticket state, gate, decision and worker-log records) behind a port; verify it reads a stored run and tolerates a missing worker log.
-- [ ] 6.2 Implement `factory eval from-runs` with the per-tier metrics, the counts and the `min_tickets` rule; verify it makes no `claude` call, null tokens stay null and a small tier gets no ranking.
-- [ ] 6.3 Implement the per-ticket comparison with flips listed pass-to-fail first and a `--label` selector; verify a regression and a fix.
+- [x] 6.1 Implement the run-record reader (dispatch, ticket state, gate, decision and worker-log records) behind a port; verify it reads a stored run and tolerates a missing worker log.
+- [x] 6.2 Implement `factory eval from-runs` with the per-tier metrics, the counts and the `min_tickets` rule; verify it makes no `claude` call, null tokens stay null and a small tier gets no ranking.
+- [x] 6.3 Implement the per-ticket comparison with flips listed pass-to-fail first and an `--against` second set of changes; verify a regression and a fix.
 
 ## 7. Judged metrics become opt-in
 
-- [ ] 7.1 Make judged metrics run only with `--judged`, print the expected call count first and mark every judged result advisory; verify a default run makes no judge call and a low score changes no decision.
-- [ ] 7.2 Add `--trials N` with the flaky mark; verify a case that disagrees across trials is not counted as a flip.
-- [ ] 7.3 Lower the judged defaults to `max_judge_calls: 12` and `max_tokens: 600000`; verify the config validates them.
+- [x] 7.1 Make judged metrics run only with `--judged`, print the expected call count first and mark every judged result advisory; verify a default run makes no judge call and a low score changes no decision.
+- [x] 7.2 Add `--trials N` with the flaky mark; verify a case that disagrees across trials is not counted as a flip.
+- [x] 7.3 Lower the judged defaults to `max_judge_calls: 12` and `max_tokens: 600000`; verify the config validates them.
 
 ## 8. Close
 
