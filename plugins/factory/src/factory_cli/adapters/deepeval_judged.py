@@ -54,7 +54,7 @@ def measure(metric: GEval, case: EvalCase, output: SubjectOutput) -> bool:
 
 
 def errored(name: str, error: Exception) -> CheckResult:
-    return CheckResult(name, EvalStatus.ERRORED, f"{type(error).__name__}: {error}"[:300])
+    return CheckResult(name, EvalStatus.ERRORED, f"{type(error).__name__}: {error}"[:300], True)
 
 
 class DeepEvalScorer:
@@ -82,7 +82,7 @@ class DeepEvalScorer:
         metric = build_metric(judge, rubric.name, rubric.criteria, rubric.threshold)
         good = measure(metric, case, output)
         status = EvalStatus.PASSED if good else EvalStatus.FAILED
-        return CheckResult(rubric.name, status, f"score {metric.score}")
+        return CheckResult(rubric.name, status, f"score {metric.score}", True)
 
     def recall(self, case: EvalCase, output: SubjectOutput, judge: JudgePort) -> CheckResult:
         rubric = self.rubrics["review_recall"]
@@ -92,7 +92,7 @@ class DeepEvalScorer:
         found = sum(1 for item in named if item)
         total = len(case.seeded_defects)
         status = EvalStatus.PASSED if found == total else EvalStatus.FAILED
-        return CheckResult(rubric.name, status, f"recall {found}/{total}")
+        return CheckResult(rubric.name, status, f"recall {found}/{total}", True)
 
     def names_defect(
         self, rubric: Rubric, defect: str, case: EvalCase, output: SubjectOutput, judge: JudgePort

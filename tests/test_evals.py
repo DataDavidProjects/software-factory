@@ -319,9 +319,21 @@ class TwoCallScorer:
         return (CheckResult("ticket_quality", EvalStatus.PASSED),)
 
 
-def deps(judge_cap: int, subject: FakeSubject | None = None) -> EvalDeps:
+def deps(
+    judge_cap: int,
+    subject: FakeSubject | None = None,
+    judged: bool = True,
+    trials: int = 1,
+) -> EvalDeps:
     judge = BudgetedJudge(KeywordJudge(), judge_cap)
-    return EvalDeps(subject or FakeSubject(), PydanticEvalsChecks(), TwoCallScorer(), judge)  # type: ignore[arg-type]
+    return EvalDeps(
+        subject or FakeSubject(),
+        PydanticEvalsChecks(),
+        TwoCallScorer(),  # type: ignore[arg-type]
+        judge,
+        judged,
+        trials,
+    )
 
 
 def judged_cases(count: int) -> tuple[EvalCase, ...]:
@@ -386,3 +398,61 @@ def test_doctor_reports_missing_eval_libraries_as_information(
     result = doctor_cmd.check_eval_libraries(None)  # type: ignore[arg-type]
     assert result.status == doctor_cmd.INFO
     assert not doctor_cmd.has_failure([result])
+
+
+def test_a_default_run_makes_no_judge_call() -> None:
+    off = deps(judge_cap=99, judged=False)
+    report = run_eval(off, judged_cases(2), settings(), "demo")  # type: ignore[arg-type]
+    assert off.judge.calls == 0
+    assert report.judge_calls == 0
+    assert all(not outcome.checks for outcome in report.outcomes)
+
+
+class LowScorer:
+    def score(
+        self, case: EvalCase, output: SubjectOutput, judge: BudgetedJudge
+    ) -> tuple[CheckResult, ...]:
+        return (CheckResult("ticket_quality", EvalStatus.FAILED, "score 0.1", advisory=True),)
+
+
+def test_a_low_judged_score_is_advisory_and_changes_no_decision() -> None:
+    judge = BudgetedJudge(KeywordJudge(), 5)
+    on = EvalDeps(FakeSubject(), PydanticEvalsChecks(), LowScorer(), judge, True)  # type: ignore[arg-type]
+    report = run_eval(on, judged_cases(1), settings(), "demo")  # type: ignore[arg-type]
+    assert report.outcomes[0].status is EvalStatus.PASSED
+    assert report.outcomes[0].checks[0].advisory
+
+
+class AlternatingSubject:
+    def __init__(self) -> None:
+        self.count = 0
+
+    def run(self, case: EvalCase, model: str, effort: str) -> SubjectOutput:
+        self.count += 1
+        text = '{"findings": []}' if self.count % 2 else "not json"
+        return SubjectOutput(text, 10)
+
+
+def test_a_case_that_disagrees_across_trials_is_flaky_and_not_a_flip() -> None:
+    case = EvalCase("c", "review", "x", checks=("finding_schema",))
+    flaky_deps = EvalDeps(
+        AlternatingSubject(),
+        PydanticEvalsChecks(),
+        TwoCallScorer(),  # type: ignore[arg-type]
+        BudgetedJudge(KeywordJudge(), 5),
+        False,
+        4,
+    )
+    report = run_eval(flaky_deps, (case,), settings(), "demo")  # type: ignore[arg-type]
+    assert report.outcomes[0].status is EvalStatus.FLAKY
+    assert report.outcomes[0].tokens == 40
+    steady = make_report("haiku", {"c": EvalStatus.PASSED}, 1)
+    comparison = compare_reports(steady, report)
+    assert comparison.regressions == ()
+    assert comparison.fixes == ()
+    assert report.pass_rate is None
+
+
+def test_judged_defaults_are_small() -> None:
+    assert CONFIG.evals.max_judge_calls == 12
+    assert CONFIG.evals.max_tokens == 600000

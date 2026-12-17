@@ -13,7 +13,12 @@ class ReportError(Exception):
 
 
 def check_to_data(check: CheckResult) -> dict[str, Any]:
-    return {"name": check.name, "status": check.status.value, "detail": check.detail}
+    return {
+        "name": check.name,
+        "status": check.status.value,
+        "detail": check.detail,
+        "advisory": check.advisory,
+    }
 
 
 def outcome_to_data(outcome: CaseOutcome) -> dict[str, Any]:
@@ -44,7 +49,12 @@ def report_to_data(report: EvalReport) -> dict[str, Any]:
 
 
 def check_from_data(data: dict[str, Any]) -> CheckResult:
-    return CheckResult(data["name"], EvalStatus(data["status"]), data.get("detail", ""))
+    return CheckResult(
+        data["name"],
+        EvalStatus(data["status"]),
+        data.get("detail", ""),
+        data.get("advisory", False),
+    )
 
 
 def outcome_from_data(data: dict[str, Any]) -> CaseOutcome:
@@ -97,7 +107,7 @@ def summary_line(report: EvalReport) -> str:
     return (
         f"{report.subject_model}/{report.subject_effort}: pass rate {percent(report.pass_rate)}, "
         f"passed {report.count(EvalStatus.PASSED)}, failed {report.count(EvalStatus.FAILED)}, "
-        f"errored {report.count(EvalStatus.ERRORED)}, skipped {len(report.skipped)}, "
+        f"errored {report.count(EvalStatus.ERRORED)}, flaky {report.count(EvalStatus.FLAKY)}, skipped {len(report.skipped)}, "
         f"tokens {tokens_text(report.tokens)}"
     )
 

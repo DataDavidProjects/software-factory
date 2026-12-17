@@ -39,3 +39,17 @@ def subject_prompt(stage: str, text: str, root: Path | None = None) -> str:
     key, placeholder = SUBJECT_PROMPTS[stage]
     spec: PromptSpec = load_prompt(key, root)
     return render(spec, {placeholder: text})
+
+
+GEVAL_CALLS_PER_METRIC = 2
+
+
+def expected_judge_calls(cases: tuple[object, ...], trials: int) -> int:
+    per_case = [judge_metric_count(case) for case in cases]
+    return sum(per_case) * GEVAL_CALLS_PER_METRIC * trials
+
+
+def judge_metric_count(case: object) -> int:
+    judged: tuple[str, ...] = getattr(case, "judged", ())
+    defects: tuple[str, ...] = getattr(case, "seeded_defects", ())
+    return sum(len(defects) if name == "review_recall" else 1 for name in judged)

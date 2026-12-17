@@ -14,6 +14,7 @@ class EvalStatus(str, Enum):
     FAILED = "failed"
     ERRORED = "errored"
     SKIPPED = "skipped"
+    FLAKY = "flaky"
 
 
 @dataclass(frozen=True)
@@ -21,6 +22,7 @@ class CheckResult:
     name: str
     status: EvalStatus
     detail: str = ""
+    advisory: bool = False
 
 
 @dataclass(frozen=True)
@@ -90,7 +92,8 @@ class CaseOutcome:
 
 
 def status_of(checks: tuple[CheckResult, ...]) -> EvalStatus:
-    statuses = {check.status for check in checks}
+    deciding = [check for check in checks if not check.advisory]
+    statuses = {check.status for check in deciding}
     if EvalStatus.FAILED in statuses:
         return EvalStatus.FAILED
     if EvalStatus.ERRORED in statuses:
@@ -100,3 +103,12 @@ def status_of(checks: tuple[CheckResult, ...]) -> EvalStatus:
 
 class EvalConfigError(DomainError):
     pass
+
+
+def combine_trials(outcomes: tuple[CaseOutcome, ...]) -> CaseOutcome:
+    first = outcomes[0]
+    statuses = {outcome.status for outcome in outcomes}
+    known = [o.tokens for o in outcomes if o.tokens is not None]
+    tokens = sum(known) if known else None
+    status = first.status if len(statuses) == 1 else EvalStatus.FLAKY
+    return CaseOutcome(first.case_id, status, first.checks, tokens, first.model, first.effort)

@@ -10,6 +10,7 @@ from factory_cli.adapters.claude_invoker import ClaudeInvoker
 from factory_cli.adapters.claude_judge import ClaudeJudge
 from factory_cli.adapters.claude_login import ClaudeLoginProbe
 from factory_cli.adapters.claude_subject import ClaudeSubject
+from factory_cli.adapters.file_run_history import FileRunHistory
 from factory_cli.adapters.file_tracker import FileTracker
 from factory_cli.adapters.git_cli import GitCli
 from factory_cli.adapters.json_run_store import JsonRunStore
@@ -119,7 +120,13 @@ class EvalLibrariesMissing(Exception):
     pass
 
 
-def eval_deps(root: Path, config: FactoryConfig, settings: ResolvedEvals) -> EvalDeps:
+def eval_deps(
+    root: Path,
+    config: FactoryConfig,
+    settings: ResolvedEvals,
+    judged: bool = False,
+    trials: int = 1,
+) -> EvalDeps:
     try:
         from factory_cli.adapters.deepeval_judged import DeepEvalScorer
         from factory_cli.adapters.pydantic_evals_checks import PydanticEvalsChecks
@@ -145,9 +152,18 @@ def eval_deps(root: Path, config: FactoryConfig, settings: ResolvedEvals) -> Eva
     )
     scorer = DeepEvalScorer(load_rubric("ticket_quality"), load_rubric("review_recall"))
     return EvalDeps(
-        subject, PydanticEvalsChecks(), scorer, BudgetedJudge(judge, settings.max_judge_calls)
+        subject,
+        PydanticEvalsChecks(),
+        scorer,
+        BudgetedJudge(judge, settings.max_judge_calls),
+        judged,
+        trials,
     )
 
 
 def eval_libraries_present() -> bool:
     return all(importlib.util.find_spec(name) for name in ("pydantic_evals", "deepeval"))
+
+
+def run_history(root: Path) -> FileRunHistory:
+    return FileRunHistory(root)

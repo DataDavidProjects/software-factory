@@ -9,6 +9,7 @@ from factory_cli.domain.evals import (
     EvalCase,
     EvalStatus,
     SubjectOutput,
+    combine_trials,
     status_of,
 )
 from factory_cli.ports.eval_checks import CheckRunner, JudgedScorer
@@ -21,6 +22,8 @@ class EvalDeps:
     checks: CheckRunner
     judged: JudgedScorer
     judge: BudgetedJudge
+    judged_enabled: bool = False
+    trials: int = 1
 
 
 @dataclass
@@ -54,7 +57,18 @@ def needs_judge(case: EvalCase) -> bool:
 def judged_results(
     deps: EvalDeps, case: EvalCase, output: SubjectOutput
 ) -> tuple[CheckResult, ...]:
-    return deps.judged.score(case, output, deps.judge) if needs_judge(case) else ()
+    wanted = deps.judged_enabled and needs_judge(case)
+    return deps.judged.score(case, output, deps.judge) if wanted else ()
+
+
+def evaluate_trials(deps: EvalDeps, case: EvalCase, settings: ResolvedEvals) -> CaseOutcome | None:
+    outcomes: list[CaseOutcome] = []
+    for _ in range(deps.trials):
+        outcome = evaluate_case(deps, case, settings)
+        if outcome is None:
+            return None
+        outcomes.append(outcome)
+    return combine_trials(tuple(outcomes))
 
 
 def evaluate_case(deps: EvalDeps, case: EvalCase, settings: ResolvedEvals) -> CaseOutcome | None:
@@ -107,7 +121,7 @@ def run_eval(
         reason = cap_reason(tally, deps.judge, settings)
         if reason:
             return finish(dataset, settings, outcomes, skipped_ids(cases[position:]), reason, deps)
-        outcome = evaluate_case(deps, case, settings)
+        outcome = evaluate_trials(deps, case, settings)
         if outcome is None:
             reason = cap_reason(tally, deps.judge, settings)
             return finish(dataset, settings, outcomes, skipped_ids(cases[position:]), reason, deps)

@@ -68,6 +68,7 @@ class EvalsConfig(Strict):
     max_judge_calls: int
     max_tokens: int
     token_budget_per_case: int
+    min_tickets: int = 20
     stages: dict[str, ModelChoice] = {}
 
 
