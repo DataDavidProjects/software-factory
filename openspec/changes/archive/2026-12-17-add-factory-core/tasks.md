@@ -62,4 +62,4 @@
 
 - [x] 9.1 Run the walking skeleton (plan, tickets, build, gate, both human gates) on one small change in a scratch repository with no Orca installed; verify every stage check and the run report, and record real token use per ticket and Haiku's pass rate.
 - [x] 9.2 Trip both guards in a scratch repository with a seeded failing ticket and a run of escalated tickets; verify each ends escalated or stopped.
-- [ ] 9.3 Run `openspec validate --strict` and the full `make check`; archive the change only after the owner approves.
+- [x] 9.3 Run `openspec validate --strict` and the full `make check`; archive the change only after the owner approves.
