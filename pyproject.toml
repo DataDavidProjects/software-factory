@@ -14,6 +14,10 @@ dev = [
     "ruff",
     "types-pyyaml>=6.0.12.20261216",
 ]
+evals = [
+    "deepeval>=4.3.7",
+    "pydantic-evals>=2.82.0",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["plugins/factory/src", "."]
@@ -26,3 +30,6 @@ mypy_path = "plugins/factory/src"
 
 [tool.ruff]
 line-length = 100
+
+[tool.uv]
+default-groups = ["dev", "evals"]
