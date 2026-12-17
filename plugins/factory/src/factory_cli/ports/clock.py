@@ -1,0 +1,9 @@
+from typing import Protocol
+
+
+class Clock(Protocol):
+    def now(self) -> str: ...
+
+    def monotonic(self) -> float: ...
+
+    def sleep(self, seconds: float) -> None: ...
