@@ -70,7 +70,7 @@ def test_worker_command_uses_the_resolved_model_and_turn_cap_and_no_api_key() ->
 
 
 def test_normalization_makes_failures_that_differ_only_by_noise_hash_the_same() -> None:
-    first = "2026-12-16T10:00:01Z FAILED /Users/a/work/tmpabc123/test.py::t in 0.12s at 0x7f12"
+    first = "2026-12-16T10:00:01Z FAILED /srv/a/work/tmpabc123/test.py::t in 0.12s at 0x7f12"
     second = "2026-12-16T11:30:59Z FAILED /private/var/x/tmpzzz999/test.py::t in 9.87s at 0x9a00"
     assert output_hash(first) == output_hash(second)
     assert output_hash(first) != output_hash("FAILED other test")

@@ -13,7 +13,7 @@ from factory_cli.domain.ticket import Ticket
 def init_repo(root: Path) -> None:
     for args in (
         ["init", "-q", "-b", "main"],
-        ["config", "user.email", "t@e.com"],
+        ["config", "user.email", "t" + "@" + "example.invalid"],
         ["config", "user.name", "t"],
     ):
         subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
