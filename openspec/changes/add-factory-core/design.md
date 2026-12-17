@@ -120,6 +120,8 @@ The runner port has one adapter in this change: Claude Code subagents in one ses
 - A worker is stopped with the stop tool, and its end is confirmed by polling liveness.
 - A decision gate is a record in the run state; no dependent worker starts until a person resolves it.
 
+**Implementation note (found while applying):** the `factory` engine is a Python program and cannot call the in-session Agent tool, so the baseline adapter starts each worker as a headless `claude -p` session in its own worktree (the same way the milestone 0 feature run did): one process per ticket, stopped by signalling its process group, liveness read from the process, tokens and turns read from `--output-format json`. It needs only the `claude` CLI and the subscription login, and plugin hooks apply. The configuration name stays `runner.default: subagents`.
+
 A shared contract test suite (dependencies, one worktree per ticket, limits, gates, stop, retry, release) is written here against the baseline so later adapters can be held to the same behaviour. Optional runners (Orca, `claude --bg`), automatic runner choice, a live status and the remaining guards are the next change, `add-factory-hardening`. Agent Teams is experimental, shares one checkout, inherits the lead's bypass mode and cannot resume, so it is out of scope.
 
 ### D10. Loop guards are a table of configured rules

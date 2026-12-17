@@ -233,3 +233,28 @@ Findings:
 - **The first headless session after `plugin install` did not have `factory` on its PATH**; the next session did. Retest on a real install before relying on a same-session first run.
 - **A project hook cannot see the plugin `bin/` on PATH**, so `command -v factory` printed the install reminder even when installed. The reminder now asks `claude plugin list --json` (about 1 s) and is silent when the plugin is installed for this project or for the user.
 - **Rolling back to 0.1.0 cannot report a newer project schema**, because that release predates the check; the check exists from 0.1.1 on.
+
+## Milestone 2 build notes (`add-factory-core`)
+
+- **Baseline adapter is a headless `claude -p` session per ticket**, not an in-session subagent: the Python engine cannot call the Agent tool. `--max-turns` is accepted by `claude -p` but is missing from `claude --help`, so it is an undocumented flag to re-check on upgrade.
+- **Pro 5-hour limit reached during the first real trial** (about 25 hours of M0 and M1 work earlier the same day). A worker then exits at once with `is_error: true`, `api_error: usage_limit_reached`, `api_error_status: 429` and a result text naming the reset time. The first engine version counted that as a lost worker, retried twice and escalated the ticket. It now recognises the rate limit, records a `subscription_usage` limit event, pauses the run without a retry or escalation, and resumes on a person's decision.
+- **Engine tests ran on two runners**: a scripted fake and the real `claude` adapter pointed at a fake `claude` script, which covers process start, stop, liveness and log parsing without spending quota.
+- **Bugs the tests found**: the owned-files diff compared a dependent ticket against `main` instead of its dependency branch, so every upstream file looked stray; and the circuit breaker overwrote the escalated status of the ticket that tripped it.
+- **Not yet measured**: token use per ticket and Haiku's pass rate on real tickets (task 9.1) wait for the usage window to reset.
+
+## Milestone 2 real trial (task 9.1), 2026-12-17
+
+Scratch repo, change `add-slug`, two tickets (T-002 depends on T-001), real Haiku workers over `claude -p`, no Orca. Plan and tickets were written by hand; the plan check, ticket check, run, gate and merge approval were the real engine.
+
+| Item | Result |
+|---|---|
+| Haiku pass rate | 2 of 2 tickets passed the gate on the first dispatch, 0 retries, 0 escalations |
+| T-001 | 13 turns, 39 s, 16 input, 3,935 output, 11,137 cache-write, 337,408 cache-read tokens, 0.008 USD notional |
+| T-002 | 15 turns, 56 s, 18 input, 3,881 output, 34,214 cache-write, 355,864 cache-read tokens, 0.013 USD notional |
+| Merge | `approve-merge` marks a ticket approved; nothing merges, a person merges |
+
+The USD figure is the notional API price from the log. The subscription does not bill it.
+
+**Finding.** The first run failed on a false stray-file alarm. The worker was right and `make check` passed. The gate counted the worker's own `check.md` and `result.md`, `__pycache__` and `uv.lock` as files outside the ticket. The engine retried, escalated to Sonnet and stopped on the repeat-failure guard. Fix: the gate now ignores the ticket's own run folder and the `gates.ignore_paths` globs from the config. A test covers it.
+
+**Not covered by the trial.** Plan and tickets stages as model-driven skills, the interactive plugin trust prompt, and `--allowedTools` as one joined argument beyond the commands the workers used.
