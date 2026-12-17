@@ -1,0 +1,9 @@
+id: tickets-small-slug
+stage: tickets
+checks: [ticket_schema, token_budget]
+judged: [ticket_quality]
+input: |
+  Add a function slugify(text) in slug.py that lowercases the text, replaces every run of
+  non-alphanumeric characters with one hyphen and strips hyphens at both ends.
+  Add a command line wrapper slug_cli.py that prints the slug of its first argument.
+  Tests live in tests/.
