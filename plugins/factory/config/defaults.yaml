@@ -1,0 +1,45 @@
+schema_version: 2
+factory:
+  accepted_versions: ">=0.1.0,<0.2.0"
+pipeline: [plan, tickets, build, gate]
+stages:
+  plan:
+    { agent: claude, model: opus, effort: high, skills: [openspec-propose], context: ["_shared/", "references/plan/"] }
+  tickets:
+    { agent: claude, model: sonnet, effort: medium, skills: [], context: ["_shared/", "references/tickets/"] }
+  tests:
+    { agent: claude, model: sonnet, effort: medium, skills: [test-driven-development], context: ["_shared/", "references/tests/"] }
+  build:
+    { agent: claude, model: haiku, effort: low, skills: [test-driven-development], context: ["_shared/", "references/build/"] }
+  review:
+    { agent: claude, model: opus, effort: high, skills: [review], context: ["_shared/", "references/review/"] }
+  retro:
+    { agent: claude, model: sonnet, effort: medium, skills: [], context: ["_shared/", "references/retro/"] }
+runner:
+  default: subagents
+  forbid_env: [ANTHROPIC_API_KEY]
+  command: claude
+  permission_mode: acceptEdits
+  allowed_tools: ["Bash(uv run:*)", "Bash(git status:*)", "Bash(git diff:*)", "Bash(ls:*)", "Bash(cat:*)"]
+  poll_seconds: 2
+escalation:
+  haiku: sonnet
+  sonnet: opus
+gates:
+  commands: ["make check"]
+  ignore_paths: ["*__pycache__*", "*.pyc", "uv.lock", ".pytest_cache/*", ".ruff_cache/*", ".mypy_cache/*"]
+limits:
+  max_parallel_workers: 2
+  max_retries_per_ticket: 2
+  max_turns_per_worker: 40
+  max_minutes_per_ticket: 30
+  max_minutes_per_run: 240
+  max_budget_usd: null
+  stop_wait_seconds: 20
+  on_limit: pause
+guards:
+  repeat_failure_threshold: 2
+  circuit_breaker_escalations: 3
+tickets:
+  max_criteria: 5
+  max_files: 8
