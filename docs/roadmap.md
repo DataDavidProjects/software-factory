@@ -4,9 +4,9 @@ Each milestone is small, shippable and ends with a trial a person sees before th
 
 | M | Name | What it proves | Change |
 |---|---|---|---|
-| 0 | Prove it | the subagent baseline works alone on the subscription; plugin mechanics work; a hand-run increment teaches what the gates must check; Orca is mapped as an optional extra | none (`docs/milestone-0.md`) |
+| 0 | Prove it | the headless worker baseline works alone on the subscription; plugin mechanics work; a hand-run increment teaches what the gates must check; Orca is mapped as an optional extra | none (`docs/milestone-0.md`) |
 | 1 | Install | the factory installs as a plugin into existing repos and upgrades on its own release line, gated by validation and evals | `add-factory-plugin` |
-| 2 | Thin skeleton | plan, tickets, build and gate run end to end on the subagent baseline with nothing but `claude`; two loop guards end repeats in escalation; roles are profiles | `add-factory-core` |
+| 2 | Thin skeleton | plan, tickets, build and gate run end to end on the headless worker baseline with nothing but `claude`; two loop guards end repeats in escalation; roles are profiles | `add-factory-core` |
 | 2b | Evals | pass rate and token use per model tier are measured on the subscription, with models as parameters; regressions show before they ship | `add-factory-evals` |
 | 3 | Hardening | optional Orca and `claude --bg` runners picked by `auto`, a live status and the remaining guards, without changing any stage | `add-factory-hardening` |
 | 4 | Evidence and review | "done" means evidenced; tests stage and independent review | `add-factory-evidence-review` |

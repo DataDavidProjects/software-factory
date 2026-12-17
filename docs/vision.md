@@ -14,7 +14,7 @@ You own one factory and improve it over time. You install it into any repository
 2. **Small verified increments.** Plan the next increment only. Each ends with a working, evidenced result a person sees before the next plan.
 3. **Evidence, not claims.** The factory runs the checks and stores the output. An agent's "it works" counts for nothing.
 4. **Works is not valuable.** A separate value stage tests whether the result changes anything against a baseline. Unmeasured value claims are listed as unproven.
-5. **Own it, compose where it helps.** A runner port runs workers (Claude Code subagents first; Orca and `claude --bg` as optional adapters in milestone 3), OpenSpec holds specs, installed skills hold stage know-how, ICM keeps each worker's context small. Third-party factories are never run as dependencies: useful parts are copied after a license check (with a `NOTICE`) or reimplemented.
+5. **Own it, compose where it helps.** A runner port runs workers (headless `claude -p` workers first; Orca and `claude --bg` as optional adapters in milestone 3), OpenSpec holds specs, installed skills hold stage know-how, ICM keeps each worker's context small. Third-party factories are never run as dependencies: useful parts are copied after a license check (with a `NOTICE`) or reimplemented.
 6. **Claude only in v1, on the subscription, never the API.** Every runner launches `claude` under the claude.ai login, so none adds a billing path; a guard refuses to start a run when an API key is present or, with Orca, when its selected account is not the claude.ai login. Orca is never required. The agent port and the runner port stay open for later.
 7. **A person decides** at the plan gate, the merge gate and every change to the factory itself.
 
@@ -38,7 +38,7 @@ Everything runs on the Claude subscription, never an API key.
 | Doc | What |
 |---|---|
 | `docs/pipeline.md` | the flow, team map, model policy, feedback system |
-| `docs/architecture.md` | plugin picture, runner port (subagents, optional Orca later), state files, what we reuse |
+| `docs/architecture.md` | plugin picture, runner port (headless workers, optional Orca later), state files, what we reuse |
 | `docs/roadmap.md` | milestones 0 to 6 and their order |
 | `docs/milestone-0.md` | the blocking and research tasks of milestone 0 |
 | `docs/risks.md` | open risks and decisions still needed |

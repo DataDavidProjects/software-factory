@@ -1,6 +1,6 @@
 ## Why
 
-Milestone 3 of the software factory (`docs/vision.md`). The thin skeleton (`add-factory-core`) runs on the subagent baseline that every user has. This change grows it: faster, visible runners where they are installed, the full set of loop guards and a live status, without making any of them required.
+Milestone 3 of the software factory (`docs/vision.md`). The thin skeleton (`add-factory-core`) runs on the headless worker baseline that every user has. This change grows it: faster, visible runners where they are installed, the full set of loop guards and a live status, without making any of them required.
 
 ## What Changes
 

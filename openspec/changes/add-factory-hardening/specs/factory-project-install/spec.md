@@ -5,7 +5,7 @@ The system SHALL make `factory doctor` report whether Orca is installed, whether
 
 #### Scenario: Orca not installed
 - **WHEN** the `orca` CLI is not installed and the runner is `auto`
-- **THEN** doctor reports the runner as subagents, is not a failure, and the run command starts normally
+- **THEN** doctor reports the runner as the headless worker baseline (`subagents` in the config), is not a failure, and the run command starts normally
 
 #### Scenario: Orca installed but ineligible
 - **WHEN** Orca is installed and its selected account is not the claude.ai login

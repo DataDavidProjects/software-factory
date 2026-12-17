@@ -1,12 +1,12 @@
 ## Context
 
-Milestone 3. `add-factory-core` delivers a thin skeleton on the subagent baseline: it needs only the `claude` CLI, runs on the subscription and ends loops with two guards. This change adds what grows it without changing what it needs: optional runners, a live status and the remaining guards.
+Milestone 3. `add-factory-core` delivers a thin skeleton on the headless worker baseline: it needs only the `claude` CLI, runs on the subscription and ends loops with two guards. This change adds what grows it without changing what it needs: optional runners, a live status and the remaining guards.
 
 Facts from milestone 0 (`docs/environment.md`):
 
 - Orca starts supervised Claude workers under the selected account (`orca orchestration worker-start`), tracks a `--deps` graph, supports decision gates and reports `failed`, `stopped` and `abandoned` states. It exposes no tokens or cost.
 - `worker-abandon` leaves the process running; only `worker-stop` ends it.
-- The baseline exposes per-model tokens (`modelUsage`) and `subagent_stats` in `--output-format json`.
+- The baseline exposes per-model tokens (`modelUsage`) in `--output-format json`.
 
 ## Goals / Non-Goals
 
@@ -24,7 +24,7 @@ The contract test suite from `add-factory-core` (dependencies, one worktree per 
 
 ```yaml
 runner:
-  default: auto                 # auto | subagents | orca | claude_bg
+  default: auto                 # auto | subagents (headless claude -p workers) | orca | claude_bg
   required_account: claude.ai   # the selected Orca account must be this login
 ```
 

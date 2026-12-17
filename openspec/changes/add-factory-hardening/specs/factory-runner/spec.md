@@ -8,18 +8,18 @@ The system SHALL refuse to start a run on the Orca runner when the selected Orca
 - **THEN** the run does not start with Orca and the error names the selected account
 
 ### Requirement: Optional runners behind the same port
-The system SHALL provide Orca workers and `claude --bg` sessions as optional adapters behind the runner port, SHALL NOT require either to install, configure or run the factory, and SHALL leave the subagent baseline unchanged.
+The system SHALL provide Orca workers and `claude --bg` sessions as optional adapters behind the runner port, SHALL NOT require either to install, configure or run the factory, and SHALL leave the headless worker baseline unchanged.
 
 #### Scenario: Baseline unchanged
 - **WHEN** neither optional adapter is installed
 - **THEN** the factory runs exactly as it did before this change
 
 ### Requirement: Runner is chosen automatically
-The system SHALL read `runner.default` from configuration, where `auto` selects Orca when its CLI is installed and its selected account passes the subscription rule, and otherwise selects the subagent baseline. A project MAY pin `orca`, `subagents` or `claude_bg`, and a pinned runner that is unavailable SHALL stop the run with an error and SHALL NOT fall back silently.
+The system SHALL read `runner.default` from configuration, where `auto` selects Orca when its CLI is installed and its selected account passes the subscription rule, and otherwise selects the headless worker baseline. A project MAY pin `orca`, `subagents` (the headless worker baseline) or `claude_bg`, and a pinned runner that is unavailable SHALL stop the run with an error and SHALL NOT fall back silently.
 
 #### Scenario: Orca absent
 - **WHEN** `runner.default` is `auto` and the `orca` CLI is not installed
-- **THEN** the run uses the subagent baseline and the run record names the runner and the reason
+- **THEN** the run uses the headless worker baseline and the run record names the runner and the reason
 
 #### Scenario: Orca present and eligible
 - **WHEN** `runner.default` is `auto`, the `orca` CLI is installed and the selected account is the claude.ai login
@@ -27,7 +27,7 @@ The system SHALL read `runner.default` from configuration, where `auto` selects 
 
 #### Scenario: Orca present but account not eligible
 - **WHEN** `runner.default` is `auto`, Orca is installed and its selected account is not the claude.ai login
-- **THEN** the run uses the subagent baseline and the run record states that Orca was skipped and why
+- **THEN** the run uses the headless worker baseline and the run record states that Orca was skipped and why
 
 #### Scenario: Pinned runner unavailable
 - **WHEN** a project pins `orca` and the `orca` CLI is not installed

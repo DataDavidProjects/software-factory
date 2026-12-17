@@ -13,7 +13,7 @@ The system SHALL start workers only through Claude Code sessions that use the ow
 - **THEN** the run does not start and the error names the variable
 
 ### Requirement: Run becomes a task graph on a runner port
-The system SHALL create one run for a change and one task per stage or ticket through a runner port, with dependencies taken from the ticket contract. The adapter in this change SHALL be Claude Code subagents, which needs nothing beyond the `claude` CLI, and the port SHALL let further adapters be added later without changing any stage. The system SHALL provide the task graph, decision gates and worktree handling itself, and SHALL ship one contract test suite (dependencies, one worktree per ticket, limits, gates, stop, retry, release) that every adapter must pass.
+The system SHALL create one run for a change and one task per stage or ticket through a runner port, with dependencies taken from the ticket contract. The adapter in this change SHALL start each worker as a headless `claude -p` session in its own worktree, which needs nothing beyond the `claude` CLI, and the port SHALL let further adapters be added later without changing any stage. The system SHALL provide the task graph, decision gates and worktree handling itself, and SHALL ship one contract test suite (dependencies, one worktree per ticket, limits, gates, stop, retry, release) that every adapter must pass.
 
 #### Scenario: Build tasks follow ticket dependencies
 - **WHEN** ticket B depends on ticket A
