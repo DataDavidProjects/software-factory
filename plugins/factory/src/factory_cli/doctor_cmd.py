@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -6,6 +7,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from factory_cli import wiring
+from factory_cli.application.icm import broken_references
+from factory_cli.application.subscription_guard import SubscriptionError, ensure_subscription
 from factory_cli.compat import schema_note, version_check
 from factory_cli.paths import manifest_path, plugin_root
 from factory_cli.project import ProjectPaths
@@ -99,6 +103,36 @@ def check_schema(paths: ProjectPaths) -> CheckResult:
     return CheckResult("schema", OK if note is None else WARN, note or "schema is current")
 
 
+def check_cli(name: str) -> CheckResult:
+    found = shutil.which(name) is not None
+    return CheckResult(
+        f"{name} CLI", OK if found else FAIL, f"{name} found" if found else f"{name} not found"
+    )
+
+
+def check_git(_: ProjectPaths) -> CheckResult:
+    return check_cli("git")
+
+
+def check_openspec(_: ProjectPaths) -> CheckResult:
+    return check_cli("openspec")
+
+
+def check_subscription(paths: ProjectPaths) -> CheckResult:
+    forbidden = ("ANTHROPIC_API_KEY",)
+    try:
+        ensure_subscription(os.environ, forbidden, wiring.login_probe())
+    except SubscriptionError as error:
+        return CheckResult("subscription", FAIL, str(error))
+    return CheckResult("subscription", OK, "claude.ai login, no API key variable")
+
+
+def check_contracts(paths: ProjectPaths) -> CheckResult:
+    broken = broken_references(paths.factory_dir)
+    detail = "stage contract links resolve" if not broken else "broken: " + ", ".join(broken)
+    return CheckResult("stage contracts", OK if not broken else FAIL, detail)
+
+
 CHECKS: list[Callable[[ProjectPaths], CheckResult]] = [
     check_uv,
     check_claude,
@@ -106,6 +140,10 @@ CHECKS: list[Callable[[ProjectPaths], CheckResult]] = [
     check_registration,
     check_pin,
     check_schema,
+    check_contracts,
+    check_git,
+    check_openspec,
+    check_subscription,
 ]
 
 

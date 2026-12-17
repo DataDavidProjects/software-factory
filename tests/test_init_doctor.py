@@ -33,7 +33,9 @@ def test_init_adds_only_the_four_things(tmp_path: Path) -> None:
     after = snapshot(tmp_path)
     added = set(after) - set(before)
     changed = {name for name in before if before[name] != after[name]}
-    assert added == {"factory.yaml", ".factory/.gitkeep"}
+    outside_factory_dir = {name for name in added if not name.startswith(".factory/")}
+    assert outside_factory_dir == {"factory.yaml", ".gitignore"}
+    assert ".factory/.gitkeep" in added
     assert changed == {"AGENTS.md", ".claude/settings.json"}
     assert after["src/app.py"] == before["src/app.py"]
 
@@ -122,3 +124,35 @@ def test_bin_init_in_scratch_copy(tmp_path: Path) -> None:
     )
     assert done.returncode == 0
     assert "claude plugin install factory@factory-market --scope project" in done.stdout
+
+
+def test_init_ignored_worktrees_are_not_added_by_git_add(tmp_path: Path) -> None:
+    subprocess.run(["git", "init", "-q", "-b", "main"], cwd=tmp_path, check=True)
+    for args in (
+        ["config", "user.email", "t" + "@" + "example.invalid"],
+        ["config", "user.name", "t"],
+    ):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True)
+    run_init(tmp_path, SOURCE)
+    subprocess.run(["git", "add", "-A"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "commit", "-qm", "adopt"], cwd=tmp_path, check=True)
+    worktree = tmp_path / ".factory" / "worktrees" / "c1-T-001"
+    subprocess.run(
+        ["git", "worktree", "add", "-q", "-b", "b", str(worktree)], cwd=tmp_path, check=True
+    )
+    (worktree / "x.txt").write_text("x\n")
+    subprocess.run(["git", "add", "-A"], cwd=tmp_path, check=True)
+    staged = subprocess.run(
+        ["git", "diff", "--cached", "--name-only"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert "worktrees" not in staged
+
+
+def test_doctor_reports_a_missing_cli(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr("shutil.which", lambda name: None)
+    results = {result.name: result for result in run_doctor(tmp_path)}
+    assert results["git CLI"].status == FAIL and results["openspec CLI"].status == FAIL
