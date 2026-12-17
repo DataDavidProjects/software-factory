@@ -258,3 +258,33 @@ The USD figure is the notional API price from the log. The subscription does not
 **Finding.** The first run failed on a false stray-file alarm. The worker was right and `make check` passed. The gate counted the worker's own `check.md` and `result.md`, `__pycache__` and `uv.lock` as files outside the ticket. The engine retried, escalated to Sonnet and stopped on the repeat-failure guard. Fix: the gate now ignores the ticket's own run folder and the `gates.ignore_paths` globs from the config. A test covers it.
 
 **Not covered by the trial.** Plan and tickets stages as model-driven skills, the interactive plugin trust prompt, and `--allowedTools` as one joined argument beyond the commands the workers used.
+
+## Eval libraries (add-factory-evals task 1.1), 2026-12-17
+
+Pinned in the `evals` dependency group: `pydantic-evals 2.82.0`, `deepeval 4.3.7`. Both ran a stub judge with no API key set.
+
+| Library | Custom judge | Result |
+|---|---|---|
+| DeepEval | subclass `DeepEvalBaseLLM` with `load_model`, `generate(prompt, schema=None)`, `a_generate`, `get_model_name`; pass it as `GEval(model=...)` with `async_mode=False` | `measure()` returned score 0.8. DeepEval calls `generate` with a pydantic `schema` (`Steps`, then `ReasonScore`) and expects an instance of it back. |
+| pydantic-evals | subclass `Evaluator` (dataclass) with `evaluate(ctx)` returning bool, number or string; `Dataset(name=..., cases=[...], evaluators=[...]).evaluate_sync(task, progress=False)` | `report.cases[i].assertions` holds the results. `Dataset` needs a `name`. |
+
+- `GEval(model=None)` falls back to an OpenAI model. The factory must always pass its own judge, and a test checks that.
+- DeepEval 4.3.7 prints a `SyntaxWarning` from its own code on Python 3.14. It is harmless.
+- The eval command imports both libraries lazily. A project that does not run evals does not need them.
+
+## Milestone 2b eval trial (add-factory-evals tasks 5.1 and 5.2), 2026-12-17
+
+Dataset `evals/cases` (8 cases: 4 tickets, 3 review with 2 seeded bugs, 1 build). Judge: Opus, medium effort. Deterministic checks use pydantic-evals; judged metrics use DeepEval `GEval` through the `claude -p` judge adapter. All calls ran on the Pro subscription.
+
+| Run | Pass rate | Passed / failed | Subject tokens | Judge calls |
+|---|---|---|---|---|
+| Haiku, low | 75% | 6 / 2 | 249,709 | 12 |
+| Sonnet, low | 75% | 6 / 2 | 236,604 | 12 |
+| Haiku, degraded review prompt | 38% | 3 / 5 | 249,671 | 12 |
+
+- **Tiers.** The pass rate is equal. Two cases flip in opposite directions (`build-clamp`: Haiku passed, Sonnet failed; `tickets-oversized`: the reverse). With 8 cases that is noise. Tokens are the sum of input, cache-creation and output tokens per call, and they are similar because each `claude -p` session carries about 25,000 tokens of fixed overhead. On this dataset Sonnet gives no measured gain over Haiku.
+- **Both seeded bugs were found** by Haiku and by Sonnet (`recall 1/1`). The clean review case passed on both.
+- **Regression visible (5.2).** Changing one line of the review prompt to "report only a problem that stops the code from running at all" flipped both seeded-bug cases from pass to fail. The comparison also showed one unrelated flip (`tickets-small-clamp`), so single runs carry noise; repeat trials are needed before a gate decides on one flip.
+- **Defaults taken from the first run.** A trivial `claude -p` call costs about 24,000 tokens. The first limits (30,000 per case, 400,000 per run) were too small, so the defaults are now 60,000 and 1,500,000.
+- **Two eval bugs the first runs found.** The ticket prompt did not state the id format, so Haiku wrote `CLAMP-001`. The first subject run also read this repository's own files because it ran in the project directory; text calls now run in an empty scratch directory.
+- **Not done.** Repeat trials (pass^k), Ragas, and a build subject run through the real worker runner.
