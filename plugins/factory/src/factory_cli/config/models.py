@@ -56,6 +56,21 @@ class TicketLimits(Strict):
     max_files: int
 
 
+class ModelChoice(Strict):
+    model: str
+    effort: str
+
+
+class EvalsConfig(Strict):
+    dataset_dir: str
+    subject: ModelChoice
+    judge: ModelChoice
+    max_judge_calls: int
+    max_tokens: int
+    token_budget_per_case: int
+    stages: dict[str, ModelChoice] = {}
+
+
 class FactorySection(Strict):
     accepted_versions: str
 
@@ -71,3 +86,4 @@ class FactoryConfig(Strict):
     limits: Limits
     guards: Guards
     tickets: TicketLimits
+    evals: EvalsConfig

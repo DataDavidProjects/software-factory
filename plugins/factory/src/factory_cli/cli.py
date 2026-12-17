@@ -2,7 +2,15 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from factory_cli import check_cmd, cli_commands, doctor_cmd, init_cmd, session_cmd, upgrade_cmd
+from factory_cli import (
+    check_cmd,
+    cli_commands,
+    doctor_cmd,
+    eval_cmd,
+    init_cmd,
+    session_cmd,
+    upgrade_cmd,
+)
 from factory_cli.guard import guarded
 from factory_cli.project_config import ConfigError
 from factory_cli.settings_file import SettingsError
@@ -78,7 +86,7 @@ def run_session_start(_: list[str]) -> int:
 
 def print_usage(_: list[str]) -> int:
     print(
-        "usage: factory --version | init | doctor | check | upgrade | plan-check | tickets-check | approve-plan | run | status | report | gate",
+        "usage: factory --version | init | doctor | check | upgrade | plan-check | tickets-check | approve-plan | run | status | report | gate | eval",
         file=sys.stderr,
     )
     return EXIT_USAGE
@@ -92,6 +100,7 @@ COMMANDS: dict[str, Handler] = {
     "check": guarded(run_check),
     "session-start": run_session_start,
     **cli_commands.COMMANDS,
+    **eval_cmd.COMMANDS,
 }
 
 

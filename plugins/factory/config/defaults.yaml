@@ -43,3 +43,10 @@ guards:
 tickets:
   max_criteria: 5
   max_files: 8
+evals:
+  dataset_dir: evals/cases
+  subject: { model: haiku, effort: low }
+  judge: { model: opus, effort: medium }
+  max_judge_calls: 40
+  max_tokens: 1500000
+  token_budget_per_case: 60000

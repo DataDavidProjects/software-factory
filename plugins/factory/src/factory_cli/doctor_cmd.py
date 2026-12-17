@@ -20,6 +20,7 @@ from factory_cli.version import installed_version
 OK = "ok"
 WARN = "warn"
 FAIL = "fail"
+INFO = "info"
 
 VERSION_PATTERN = re.compile(r"(\d+)\.(\d+)\.(\d+)")
 
@@ -127,6 +128,12 @@ def check_subscription(paths: ProjectPaths) -> CheckResult:
     return CheckResult("subscription", OK, "claude.ai login, no API key variable")
 
 
+def check_eval_libraries(_: ProjectPaths) -> CheckResult:
+    present = wiring.eval_libraries_present()
+    detail = "pydantic-evals and deepeval are installed" if present else wiring.EVAL_INSTALL_HINT
+    return CheckResult("eval libraries", OK if present else INFO, detail)
+
+
 def check_contracts(paths: ProjectPaths) -> CheckResult:
     broken = broken_references(paths.factory_dir)
     detail = "stage contract links resolve" if not broken else "broken: " + ", ".join(broken)
@@ -144,6 +151,7 @@ CHECKS: list[Callable[[ProjectPaths], CheckResult]] = [
     check_git,
     check_openspec,
     check_subscription,
+    check_eval_libraries,
 ]
 
 
