@@ -33,8 +33,42 @@ The system SHALL check the gate result, diff scope, ticket schema, finding schem
 - **WHEN** a case uses more tokens than its configured budget
 - **THEN** the budget evaluator fails the case with both numbers
 
-### Requirement: Judged metrics use a separate judge
-The system SHALL score ticket quality and review recall with judged metrics, SHALL ask the judge for structured output, SHALL retry once on a parse failure, and SHALL refuse a configuration whose judge model equals the model under test.
+### Requirement: Run records are the primary evidence
+The system SHALL compute, from the run records already on disk and without any model call, the ticket count, first-pass rate, retries, escalation rate, approval rate and tokens per ticket for each model tier, SHALL show the count next to every rate, and SHALL refuse to rank tiers when a tier has fewer tickets than the configured minimum.
+
+#### Scenario: Metrics from real runs
+- **WHEN** `factory eval from-runs` runs over three changes
+- **THEN** it prints the metrics per tier from the dispatch, ticket-state, gate and decision records and makes no `claude` call
+
+#### Scenario: Too few tickets
+- **WHEN** a tier has 6 tickets and the minimum is 20
+- **THEN** the report shows the counts and states that there is not enough data, and gives no ranking
+
+#### Scenario: Unknown tokens
+- **WHEN** a worker log has no usage data
+- **THEN** the tokens for that ticket are null and are left out of the sum, not counted as zero
+
+### Requirement: Comparisons show flips and noise
+The system SHALL compare two sets of tickets or two reports per ticket id, SHALL list pass-to-fail flips before fail-to-pass flips, SHALL run a case for the configured number of trials and mark it flaky when its trials disagree, and SHALL NOT count a flaky case as a flip.
+
+#### Scenario: Regression listed first
+- **WHEN** one ticket passed before and fails now, and another failed before and passes now
+- **THEN** the comparison lists the first one first
+
+#### Scenario: Flaky case
+- **WHEN** a case passes in two of three trials
+- **THEN** it is marked flaky and is not counted as a flip
+
+### Requirement: Judged metrics are opt-in and advisory
+The system SHALL run judged metrics only when `--judged` is given, SHALL ask the judge for structured output, SHALL retry once on a parse failure, SHALL refuse a configuration whose judge model equals the model under test, SHALL print the expected number of judge calls before starting, and SHALL NOT use a judged score to pass, fail or block a ticket or a merge.
+
+#### Scenario: Default run makes no judge call
+- **WHEN** `factory eval run` is given no `--judged` flag
+- **THEN** no judged metric runs and no judge call is made
+
+#### Scenario: Judged score does not gate
+- **WHEN** a judged metric scores low
+- **THEN** the report shows it as advisory and no ticket or merge decision changes
 
 #### Scenario: Judge equals subject
 - **WHEN** the judge model and the subject model are the same

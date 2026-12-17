@@ -7,7 +7,8 @@ Each milestone is small, shippable and ends with a trial a person sees before th
 | 0 | Prove it | the headless worker baseline works alone on the subscription; plugin mechanics work; a hand-run increment teaches what the gates must check; Orca is mapped as an optional extra | none (`docs/milestone-0.md`) |
 | 1 | Install | the factory installs as a plugin into existing repos and upgrades on its own release line, gated by validation and evals | `add-factory-plugin` |
 | 2 | Thin skeleton | plan, tickets, build and gate run end to end on the headless worker baseline with nothing but `claude`; two loop guards end repeats in escalation; roles are profiles | `add-factory-core` |
-| 2b | Evals | pass rate and token use per model tier are measured on the subscription, with models as parameters; regressions show before they ship | `add-factory-evals` |
+| 2b | Evals | pass rate, retries and token use per model tier come from real run records at no extra model cost; a judge is opt-in and advisory; regressions show as flips | `add-factory-evals` |
+| 2c | Stacks | the factory states its stack (a combination of components such as language, framework and architecture); each stack has a dev agent fed from a configurable knowledge folder and checked by its own gates; it is enabled only if an eval shows a gain | `add-factory-stacks` |
 | 3 | Hardening | optional Orca and `claude --bg` runners picked by `auto`, a live status and the remaining guards, without changing any stage | `add-factory-hardening` |
 | 4 | Evidence and review | "done" means evidenced; tests stage and independent review | `add-factory-evidence-review` |
 | 5 | Discovery | wish, one-question interview, triage, confidence check, rolling increments | `add-factory-discovery` |
@@ -18,7 +19,7 @@ Each milestone is small, shippable and ends with a trial a person sees before th
 
 Each milestone adds one capability on top of a working system and ends with a trial a person sees. The first real feature through milestone 2 decides what hardening and the later milestones need, so they are built from measured need.
 
-Later, not yet specified: **specialised roles.** Each stage's worker is already a profile of model, effort, skills and context (milestone 2). A future change gives chosen roles their own installed skills and their own slice of context, such as a security reviewer or a database specialist, without changing the pipeline.
+Each stage's worker is a profile of model, effort, skills and context (milestone 2). Milestone 2c gives each declared stack its own dev agent profile and practices. Reviewer specialists, such as security or database, wait for milestone 4.
 
 ## Order and overlap
 
