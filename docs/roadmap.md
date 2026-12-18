@@ -9,6 +9,7 @@ Each milestone is small, shippable and ends with a trial a person sees before th
 | 2 | Thin skeleton | plan, tickets, build and gate run end to end on the headless worker baseline with nothing but `claude`; two loop guards end repeats in escalation; roles are profiles | `add-factory-core` |
 | 2b | Evals | pass rate, retries and token use per model tier come from real run records at no extra model cost; a judge is opt-in and advisory; regressions show as flips | `add-factory-evals` |
 | 2c | Stacks | the factory states its stack (a combination of components such as language, framework and architecture); each stack has a dev agent fed from a configurable knowledge folder and checked by its own gates; it is enabled only if an eval shows a gain | `add-factory-stacks` |
+| 2d | Signals | factory runs are recorded passively, with no question to the user; a miner proposes eval cases from real failures and a person approves them | `add-factory-signals` |
 | 3 | Hardening | optional Orca and `claude --bg` runners picked by `auto`, a live status and the remaining guards, without changing any stage | `add-factory-hardening` |
 | 4 | Evidence and review | "done" means evidenced; tests stage and independent review | `add-factory-evidence-review` |
 | 5 | Discovery | wish, one-question interview, triage, confidence check, rolling increments | `add-factory-discovery` |
