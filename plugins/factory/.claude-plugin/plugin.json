@@ -1,12 +1,7 @@
 {
   "name": "factory",
-  "version": "0.1.1",
-  "description": "A software factory: plan, tickets, tests, build, gate, review.",
+  "version": "0.2.0",
+  "description": "A small dev team as Claude Code roles: plan, test, build, review, refactor, retro. A guard hook keeps each role in its limits.",
   "license": "Apache-2.0",
-  "author": {
-    "name": "Software Factory contributors"
-  },
-  "engines": {
-    "claude-code": ">=2.1.275"
-  }
+  "author": { "name": "Software Factory contributors" }
 }

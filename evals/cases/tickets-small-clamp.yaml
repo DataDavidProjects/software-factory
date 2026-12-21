@@ -1,8 +1,0 @@
-id: tickets-small-clamp
-stage: tickets
-checks: [ticket_schema, token_budget]
-judged: [ticket_quality]
-input: |
-  Add a function clamp(value, low, high) in clamp.py that returns value limited to the range
-  from low to high. It raises ValueError when low is greater than high.
-  Tests live in tests/test_clamp.py.

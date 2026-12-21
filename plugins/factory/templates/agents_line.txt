@@ -1,1 +1,0 @@
-This project uses the software factory: see `factory.yaml` and `.factory/`.

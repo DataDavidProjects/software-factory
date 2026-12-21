@@ -1,15 +1,36 @@
 # software-factory
 
-A Claude Code plugin that works like a small development team: plan, tickets, tests, build, gate, review, value check and a feedback loop. It runs on a Claude subscription and installs into existing repositories as a versioned plugin. It needs only the `claude` CLI; if Orca is installed the factory uses it automatically for visible, parallel workers.
+A Claude Code plugin that works like a small dev team. Each role is a subagent. One guard hook keeps each role inside its limits. It runs on a Claude subscription and needs no API key.
 
-Status: design stage. Nothing is installable yet.
+## Flow
 
-- Vision: `docs/vision.md`
-- Pipeline and model policy: `docs/pipeline.md`
-- Architecture: `docs/architecture.md`
-- Roadmap: `docs/roadmap.md` and `docs/milestone-0.md`
-- Risks: `docs/risks.md`
-- Reuse decisions: `docs/reuse-map.md`
-- Specs: `openspec/changes/`
+```
+planner ─► tester ─► builder ─► reviewer a/b/c ─► refactorer ─► "solid" ─► retro
+brief      red run   green      mutation audit    no bloat       (user)    proposals.json
+```
 
-License: Apache-2.0.
+Run it with the skill `/factory:slice`.
+
+## What is inside
+
+| Part | File |
+|---|---|
+| Six roles | `plugins/factory/agents/*.md` |
+| Role limits (write, read and shell rules) | `plugins/factory/roles.json`, override in `.factory/roles.json` |
+| Guard hook (exit 2 blocks) | `plugins/factory/src/factory/` |
+| Event log and retro digest | `.factory/events.jsonl`, `python3 -m factory retro` |
+| Flow | `plugins/factory/skills/slice/SKILL.md` |
+
+## What it reuses
+
+Specs: OpenSpec (`/opsx:*`). Tests: `mattpocock-skills:tdd`. Build: `ponytail:ponytail`. Review: `ponytail:ponytail-review`, `code-review`, `security-review`. Cleanup: `simplify`. The factory writes no skill for what these cover.
+
+## When to use OpenSpec
+
+Use it when a spec scenario is the contract: work that adds or changes behavior. Skip it for bug fixes, refactors and chores.
+
+## Test
+
+`uv run pytest`. Python 3.10 or later, standard library only.
+
+License: Apache-2.0. The pattern comes from the `dimora` project.

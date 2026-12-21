@@ -1,8 +1,0 @@
-version: 1
-name: review_recall
-threshold: 0.5
-criteria: |
-  The review findings name the seeded defect below, in the right place and with a correct reason.
-  A finding about another defect, or a general remark, does not count.
-  A review that approves the change without naming the defect fails.
-  Seeded defect: {{defect}}

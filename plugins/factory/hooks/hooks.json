@@ -1,34 +1,18 @@
 {
   "hooks": {
-    "SessionStart": [
+    "PreToolUse": [
       {
+        "matcher": "Write|Edit|NotebookEdit|Read|Grep|Glob|Bash",
         "hooks": [
-          {
-            "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/factory\" session-start"
-          }
+          { "type": "command", "command": "PYTHONPATH=\"${CLAUDE_PLUGIN_ROOT}/src\" python3 -m factory guard" }
         ]
       }
+    ],
+    "SubagentStart": [
+      { "hooks": [ { "type": "command", "command": "PYTHONPATH=\"${CLAUDE_PLUGIN_ROOT}/src\" python3 -m factory track role_start" } ] }
     ],
     "SubagentStop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/factory\" gate --hook subagent-stop"
-          }
-        ]
-      }
-    ],
-    "TaskCompleted": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/factory\" gate --hook task-completed"
-          }
-        ]
-      }
+      { "hooks": [ { "type": "command", "command": "PYTHONPATH=\"${CLAUDE_PLUGIN_ROOT}/src\" python3 -m factory track role_stop" } ] }
     ]
   }
 }

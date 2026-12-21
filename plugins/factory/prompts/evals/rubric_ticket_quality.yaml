@@ -1,8 +1,0 @@
-version: 1
-name: ticket_quality
-threshold: 0.6
-criteria: |
-  The tickets are small and each one can be built and checked alone.
-  Every acceptance criterion is observable and testable, with no vague words such as "fast" or "nice".
-  Each ticket owns only the files it needs, and dependencies between tickets are stated.
-  When the plan is vague, the tickets say what they assume instead of inventing detail.

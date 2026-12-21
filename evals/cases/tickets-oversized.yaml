@@ -1,8 +1,0 @@
-id: tickets-oversized
-stage: tickets
-checks: [ticket_schema, token_budget]
-judged: [ticket_quality]
-input: |
-  Build a small notes library in Python: create, read, update, delete and search notes,
-  tags with rename and merge, export to markdown and to JSON, import from both formats,
-  a command line for every operation, input validation with clear errors, and tests for all of it.

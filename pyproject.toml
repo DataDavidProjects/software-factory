@@ -1,35 +1,20 @@
 [project]
 name = "factory-dev"
 version = "0.0.0"
-requires-python = ">=3.12"
-dependencies = [
-    "pydantic>=2.14.4",
-]
+requires-python = ">=3.10"
+dependencies = []
 
 [dependency-groups]
-dev = [
-    "mypy",
-    "pytest",
-    "pyyaml>=6.0.5",
-    "ruff",
-    "types-pyyaml>=6.0.12.20261216",
-]
-evals = [
-    "deepeval>=4.3.7",
-    "pydantic-evals>=2.82.0",
-]
+dev = ["mypy", "pytest", "ruff"]
 
 [tool.pytest.ini_options]
-pythonpath = ["plugins/factory/src", "."]
+pythonpath = ["plugins/factory/src"]
 testpaths = ["tests"]
 
 [tool.mypy]
 strict = true
-files = ["plugins/factory/src", "release", "tests"]
+files = ["plugins/factory/src", "tests"]
 mypy_path = "plugins/factory/src"
 
 [tool.ruff]
 line-length = 100
-
-[tool.uv]
-default-groups = ["dev", "evals"]

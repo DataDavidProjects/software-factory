@@ -1,6 +1,0 @@
-id: tickets-vague
-stage: tickets
-checks: [ticket_schema, token_budget]
-judged: [ticket_quality]
-input: |
-  Make the app faster and nicer to use. Users complain it feels slow.

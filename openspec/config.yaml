@@ -1,11 +1,6 @@
 schema: spec-driven
 
 context: |
-  Software factory: a project-agnostic, Claude-only pipeline on the owner's Claude subscription, never an API key.
-  Opus does the thinking (plan, review), Sonnet and Haiku execute. The runner is a port: headless `claude -p` workers are the baseline and need nothing else;
-  Orca and `claude --bg` are optional adapters added later (add-factory-hardening); Orca is never required.
-  Roles are profiles (model, effort, skills, context) so specialised agents can be added without changing the pipeline.
-  Read docs/vision.md first, then docs/pipeline.md, docs/architecture.md and docs/roadmap.md. One OpenSpec change per milestone, archived in order.
-  Conventions: Python 3.12, uv, strict typing, ports and adapters, one small function per if/for/try,
-  prompts in YAML files, no inline SQL, no module docstrings.
-  Principles: small verified increments; evidence not claims; works is not valuable; we own the system.
+  The factory is six role subagents plus one guard hook (see README.md).
+  Use OpenSpec only when a spec scenario is the contract: new or changed behavior.
+  Python 3.10 or later, standard library only, strict typing, one small function per if/for/try.

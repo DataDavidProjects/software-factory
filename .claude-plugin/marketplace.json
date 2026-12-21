@@ -7,7 +7,7 @@
     {
       "name": "factory",
       "source": "./plugins/factory",
-      "description": "A software factory: plan, tickets, tests, build, gate, review.",
+      "description": "A small dev team as Claude Code roles with a guard hook.",
       "author": {
         "name": "Software Factory contributors"
       }

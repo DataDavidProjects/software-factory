@@ -1,0 +1,22 @@
+{
+  "patterns": {
+    "tests": "(/tests?/|__tests__|\\.test\\.|\\.spec\\.|/test_[^/]+\\.py$|_test\\.py$)",
+    "plans": "/(openspec|\\.factory)/",
+    "slices": "/slices/",
+    "red_log": "/slices/[^/]+/red-run\\.log$",
+    "retro_out": "/slices/[^/]+/(retro\\.md|proposals\\.json)$",
+    "verdicts": "/verdicts/",
+    "design": "design\\.md",
+    "worktrees": "/\\.claude/worktrees/",
+    "env": "\\.env(\\.|$)"
+  },
+  "everyone": { "read_deny": ["env"] },
+  "roles": {
+    "planner": { "write_allow": ["plans"], "write_deny": ["tests"] },
+    "tester": { "write_allow": ["tests", "red_log"], "write_deny": ["plans"], "read_deny": ["design"] },
+    "builder": { "write_deny": ["tests", "plans"] },
+    "reviewer": { "write_allow": ["worktrees", "slices"], "read_deny": ["verdicts"] },
+    "refactorer": { "write_deny": ["tests", "plans"] },
+    "retro": { "write_allow": ["retro_out"], "shell_writes": false }
+  }
+}
