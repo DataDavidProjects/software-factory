@@ -34,3 +34,9 @@ Use it when a spec scenario is the contract: work that adds or changes behavior.
 `uv run pytest`. Python 3.10 or later, standard library only.
 
 License: Apache-2.0. The pattern comes from the `dimora` project.
+
+## Next
+
+1. Run one real slice with `/factory:slice`. Record the block counts and what you corrected.
+2. Run the retro. Check that each proposal cites evidence.
+3. From the retro, decide what to add back (evals, stacks, signals). Open an OpenSpec change for each addition that has a spec scenario.
