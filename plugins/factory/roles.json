@@ -1,22 +1,95 @@
 {
   "patterns": {
-    "tests": "(/tests?/|__tests__|\\.test\\.|\\.spec\\.|/test_[^/]+\\.py$|_test\\.py$)",
+    "tests": "(^|[/\\s])(tests?/|__tests__/)|\\.(test|spec)\\.[a-z]+|(^|[/\\s])test_[^/\\s]+\\.py|_test\\.py",
     "plans": "/(openspec|\\.factory)/",
     "slices": "/slices/",
     "red_log": "/slices/[^/]+/red-run\\.log$",
-    "retro_out": "/slices/[^/]+/(retro\\.md|proposals\\.json)$",
+    "retro_out": "/slices/[^/]+/(retro\\.md|findings\\.json)$",
     "verdicts": "/verdicts/",
     "design": "design\\.md",
     "worktrees": "/\\.claude/worktrees/",
-    "env": "\\.env(\\.|$)"
+    "env": "\\.env(\\.|$)",
+    "proposals": "/slices/[^/]+/proposals\\.json$",
+    "improvable": "(/\\.claude/(agents|skills)/|/slices/[^/]+/proposals\\.json$)",
+    "guard": "(/\\.claude/hooks/|/hooks/hooks\\.json$|/\\.factory/roles\\.json$|/roles\\.json$|/src/factory/)"
   },
-  "everyone": { "read_deny": ["env"] },
+  "everyone": {
+    "read_deny": [
+      "env"
+    ]
+  },
   "roles": {
-    "planner": { "write_allow": ["plans"], "write_deny": ["tests"] },
-    "tester": { "write_allow": ["tests", "red_log"], "write_deny": ["plans"], "read_deny": ["design"] },
-    "builder": { "write_deny": ["tests", "plans"] },
-    "reviewer": { "write_allow": ["worktrees", "slices"], "read_deny": ["verdicts"] },
-    "refactorer": { "write_deny": ["tests", "plans"] },
-    "retro": { "write_allow": ["retro_out"], "shell_writes": false }
+    "planner": {
+      "write_allow": [
+        "plans"
+      ],
+      "write_deny": [
+        "tests"
+      ]
+    },
+    "ux": {
+      "write_allow": [
+        "plans"
+      ],
+      "write_deny": [
+        "tests"
+      ]
+    },
+    "tester": {
+      "write_allow": [
+        "tests",
+        "red_log"
+      ],
+      "write_deny": [
+        "plans"
+      ],
+      "read_deny": [
+        "design"
+      ]
+    },
+    "builder": {
+      "write_deny": [
+        "tests",
+        "plans",
+        "guard"
+      ]
+    },
+    "reviewer": {
+      "write_allow": [
+        "worktrees",
+        "slices"
+      ],
+      "read_deny": [
+        "verdicts"
+      ]
+    },
+    "refactorer": {
+      "write_deny": [
+        "tests",
+        "plans",
+        "guard"
+      ]
+    },
+    "retro": {
+      "write_allow": [
+        "retro_out"
+      ],
+      "shell_writes": false
+    },
+    "proposer": {
+      "write_allow": [
+        "proposals"
+      ],
+      "shell_writes": false
+    },
+    "improver": {
+      "write_allow": [
+        "improvable"
+      ],
+      "write_deny": [
+        "tests",
+        "guard"
+      ]
+    }
   }
 }

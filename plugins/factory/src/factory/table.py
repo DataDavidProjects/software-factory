@@ -3,7 +3,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-RULE_KEYS = ("write_allow", "write_deny", "read_deny")
+RULE_KEYS = ("write_allow", "write_deny", "read_deny", "command_deny")
 
 
 class TableError(ValueError):
@@ -15,6 +15,7 @@ class Role:
     write_allow: tuple[re.Pattern[str], ...] = ()
     write_deny: tuple[re.Pattern[str], ...] = ()
     read_deny: tuple[re.Pattern[str], ...] = ()
+    command_deny: tuple[re.Pattern[str], ...] = ()
     shell_writes: bool = True
 
 
@@ -30,12 +31,27 @@ def read_json(path: Path) -> dict[str, object]:
     return dict(json.loads(path.read_text(encoding="utf-8")))
 
 
+def as_map(value: object) -> dict[str, object]:
+    return dict(value) if isinstance(value, dict) else {}
+
+
+def merge_group(base: dict[str, object], extra: dict[str, object], key: str) -> dict[str, object]:
+    return {**as_map(base.get(key)), **as_map(extra.get(key))}
+
+
+def merge_everyone(base: dict[str, object], extra: dict[str, object]) -> dict[str, list[object]]:
+    keys = {*as_map(base.get("everyone")), *as_map(extra.get("everyone"))}
+    first = as_map(base.get("everyone"))
+    second = as_map(extra.get("everyone"))
+    return {key: [*list(first.get(key, [])), *list(second.get(key, []))] for key in keys}  # type: ignore[call-overload]
+
+
 def merge_tables(base: dict[str, object], extra: dict[str, object]) -> dict[str, object]:
-    merged = dict(base)
-    for key in ("patterns", "roles"):
-        merged[key] = {**dict(base.get(key, {})), **dict(extra.get(key, {}))}  # type: ignore[call-overload]
-    merged["everyone"] = extra.get("everyone", base.get("everyone", {}))
-    return merged
+    return {
+        "patterns": merge_group(base, extra, "patterns"),
+        "roles": merge_group(base, extra, "roles"),
+        "everyone": merge_everyone(base, extra),
+    }
 
 
 def compile_names(

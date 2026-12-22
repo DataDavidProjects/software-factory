@@ -7,6 +7,7 @@ from typing import TextIO
 from factory.events import log_event
 from factory.rules import Call, decide
 from factory.table import TableError, load_table
+from factory.tokens import read_entries, summarize
 
 
 def project_root(data: dict[str, object]) -> Path:
@@ -43,7 +44,12 @@ def guard(stream: TextIO, errors: TextIO) -> int:
 def record_block(root: Path, call: Call, reason: str) -> None:
     try:
         log_event(
-            root, "wall_block", call.role, tool=call.tool, path=call.path[:200], reason=reason
+            root,
+            "wall_block",
+            call.role,
+            tool=call.tool,
+            path=(call.path or call.command)[:200],
+            reason=reason,
         )
     except OSError:
         return
@@ -63,10 +69,29 @@ def track(stream: TextIO, event: str) -> int:
     return 0
 
 
+def transcript_path(data: dict[str, object]) -> Path | None:
+    text = data.get("agent_transcript_path") or data.get("transcript_path")
+    return Path(str(text)).expanduser() if text else None
+
+
+def role_end(stream: TextIO) -> int:
+    try:
+        data = dict(json.load(stream))
+        path = transcript_path(data)
+        usage = summarize(read_entries(path)) if path and path.is_file() else {}
+        role = str(data.get("agent_type") or "")
+        log_event(project_root(data), "role_end", role, agent=data.get("agent_id"), **usage)
+    except (ValueError, OSError):
+        return 0
+    return 0
+
+
 def run(argv: list[str]) -> int:
     command = argv[0] if argv else ""
     if command == "guard":
         return guard(sys.stdin, sys.stderr)
+    if command == "role-end":
+        return role_end(sys.stdin)
     if command == "track":
         return track(sys.stdin, argv[1])
     return 0
