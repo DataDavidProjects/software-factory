@@ -3,7 +3,6 @@ from collections import Counter
 from pathlib import Path
 
 from factory.events import read_events
-from factory.tally import read_vote
 
 Event = dict[str, object]
 
@@ -42,16 +41,11 @@ def render(title: str, counts: Counter[str]) -> list[str]:
 
 
 def verdict_lines(slice_dir: Path | None) -> list[str]:
-    if slice_dir is None or not (slice_dir / "verdicts").exists():
-        return ["verdicts", "  none"]
-    lines = ["verdicts"]
-    for round_dir in sorted((slice_dir / "verdicts").iterdir()):
-        votes = [
-            read_vote(round_dir, path.stem.split("-")[1])
-            for path in sorted(round_dir.glob("review-*.json"))
-        ]
-        lines.append(f"  {round_dir.name}: " + ", ".join(vote.verdict for vote in votes))
-    return lines
+    review = slice_dir / "review-access.md" if slice_dir else None
+    if review is None or not review.exists():
+        return ["access review", "  none"]
+    first = review.read_text(encoding="utf-8").splitlines()[:1]
+    return ["access review", f"  {first[0] if first else 'empty'}"]
 
 
 def commit_lines(project_root: Path, events: list[Event]) -> list[str]:

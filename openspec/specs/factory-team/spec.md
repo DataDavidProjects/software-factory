@@ -69,23 +69,20 @@ The system SHALL log the processed tokens, output tokens, model and wall time of
 - **WHEN** a subagent stops
 - **THEN** one `role_end` event holds its tokens and wall time
 
-### Requirement: Mutations run once, in code
-The system SHALL apply each distinct mutation patch in a throwaway worktree, run the configured test command, and report killed, survived and unapplied counts. It SHALL fail when a control patch turns a test red or when no control patch exists.
-
-#### Scenario: Surviving mutant
-- **WHEN** no test goes red under a patch
-- **THEN** the report lists the patch as survived and the run exits with code 1
-
-### Requirement: The tally decides the round
-The system SHALL pass a review round only when every reviewer says PASS, no security veto is set and the mutation run is clean.
-
-#### Scenario: Missing verdict
-- **WHEN** a reviewer verdict file is missing
-- **THEN** the round fails
-
 ### Requirement: Shell checks work per command segment
 The guard SHALL check each segment of a shell command, split on `;`, `&` and `|`, and SHALL ignore redirects to `/dev/null`. A project SHALL be able to deny command patterns for every role.
 
 #### Scenario: Chained command
 - **WHEN** the builder runs `ls tests && echo x > out.txt`
 - **THEN** the guard allows it
+
+### Requirement: One access review, only when needed
+The system SHALL run one access reviewer after the build, only for a slice that touches permissions, personal data, admin, deletion or a new service route. The reviewer SHALL call each action as each real caller and write PASS or FAIL on the first line of `review-access.md`.
+
+#### Scenario: Forbidden action works
+- **WHEN** a caller without rights completes a forbidden action
+- **THEN** the review is FAIL and the finding is blocking
+
+#### Scenario: Slice without access rules
+- **WHEN** a slice touches no permission, personal data, admin, deletion or service route
+- **THEN** the flow skips the access review

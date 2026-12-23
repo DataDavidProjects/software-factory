@@ -31,7 +31,6 @@ def call(role: str, tool: str, path: str = "", command: str = "") -> Call:
         ("tester", "Read", "/r/openspec/changes/x/design.md", True),
         ("planner", "Write", "/r/tests/test_a.py", True),
         ("planner", "Write", "/r/openspec/changes/x/slices/1/brief.md", False),
-        ("reviewer", "Read", "/r/openspec/changes/x/slices/1/verdicts/1/review-a.json", True),
         ("reviewer", "Write", "/r/src/a.py", True),
         ("reviewer", "Write", "/r/.claude/worktrees/review-a/src/a.py", False),
         ("retro", "Write", "/r/src/a.py", True),
@@ -53,7 +52,6 @@ def test_file_tools(table: Table, role: str, tool: str, path: str, blocked: bool
         ("retro", "git commit -m x", True),
         ("retro", "echo x > notes.txt", True),
         ("retro", "git log --stat", False),
-        ("reviewer", "cat slices/1/verdicts/1/review-b.json", True),
     ],
 )
 def test_shell(table: Table, role: str, command: str, blocked: bool) -> None:

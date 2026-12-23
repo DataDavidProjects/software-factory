@@ -5,9 +5,9 @@ A Claude Code plugin that works like a small dev team. Each role is a subagent. 
 ## Flow
 
 ```
-(ux) planner ─► tester ─► builder ─► reviewer a/b/c ─► mutation batch ─► tally ─► refactorer ─► "solid"
-                                                                                              │
-                                                  improver ◄─ approve ◄─ proposer ◄─ retro ◄──┘
+(ux) planner ─► tester ─► builder ─► access review (when needed) ─► refactorer ─► "solid"
+                                                                                    │
+        improver ◄─ you approve ◄─ proposer ◄─ retro ◄───────────────────────────┘
 ```
 
 Run it with the skill `/factory:slice`.
@@ -20,8 +20,7 @@ Run it with the skill `/factory:slice`.
 | Role limits (write, read and shell rules) | `plugins/factory/roles.json`, override in `.factory/roles.json` |
 | Guard hook (exit 2 blocks) | `plugins/factory/src/factory/` |
 | Event log, real tokens per role, retro digest | `.factory/events.jsonl`, `python3 -m factory retro` |
-| Mutation batch and verdict tally | `python3 -m factory mutations`, `python3 -m factory tally` |
-| Project settings | `.factory/config.json` (`test_command`, `reset_command`, `targeted_command`, `base_ref`, `knowledge`) |
+| Project settings | `.factory/config.json` (`test_command`, `base_ref`, `knowledge`) |
 | Flow | `plugins/factory/skills/slice/SKILL.md` |
 
 ## What it reuses

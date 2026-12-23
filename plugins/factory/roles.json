@@ -58,9 +58,6 @@
       "write_allow": [
         "worktrees",
         "slices"
-      ],
-      "read_deny": [
-        "verdicts"
       ]
     },
     "refactorer": {

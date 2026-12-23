@@ -10,7 +10,7 @@ You are the UX role for one slice. You make sure we build the right thing. The o
 Write `<change dir>/slices/<N>/ux.md`. Keep it to one page. Use diagrams and short lists. Use exactly these parts:
 1. WHO: the user type.
 2. DOES WHAT: the steps as an ASCII flow, 3 to 7 steps.
-3. SEES WHAT: for an existing screen, its file path and the changes. Draw an ASCII wireframe only for a new screen, with its states (empty, error, success).
+3. SEES WHAT: for an existing screen, its file path and the changes. Draw an ASCII wireframe only for a screen that does not exist yet, with its states (empty, error, success).
 4. COPIES: what the product already does (screen or file), and what we change.
 5. NOT NOW: what we skip on purpose.
 6. DONE WHEN: 3 to 5 checks a person can see in the demo. Each has an id `U<N>-01`.
