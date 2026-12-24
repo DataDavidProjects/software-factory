@@ -6,8 +6,8 @@ A Claude Code plugin that works like a small dev team. Each role is a subagent. 
 
 ```
 idea ─► /factory:plan ─► ticket ─► /factory:slice ─► built ─► you set done
-        (Fast, Standard   (.factory/   tester ► builder ► access review      │
-         or Full route)    tickets)    (when needed) ► refactorer           │
+        (Fast, Standard   (.factory/   tester ► builder ► refactorer         │
+         or Full route)    tickets)    ► access review (when needed)        │
                                                                             ▼
         improver ◄─ you approve ◄─ proposer ◄─ retro (per epic or on a trigger)
 ```

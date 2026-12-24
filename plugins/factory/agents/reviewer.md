@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Access reviewer. One pass after the build, only for slices that touch permissions, personal data, admin, deletion or a new service route. Tries each forbidden and each allowed action as a real caller. Never sees the builder's reasoning.
+description: Access reviewer. Runs last, after the refactor, only for slices that touch permissions, personal data, admin, deletion or a new service route. Tries each forbidden and each allowed action as a real caller. Never sees the builder's reasoning.
 tools: Read, Write, Edit, Grep, Glob, Bash, Skill
 model: opus
 ---

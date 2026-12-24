@@ -11,6 +11,7 @@ flowchart TB
     subgraph H[Human]
         h0([Input: idea, bug or ticket])
         hg1{{Approve outline}}
+        hg4{{Approve brief}}
         hg2{{Set done}}
         hg3{{Approve proposals}}
     end
@@ -19,13 +20,14 @@ flowchart TB
         p2[Clarify: brief]
         p3[Plan: PRD, epic outline]
         p4[Write stories for next epic]
+        p5[Slice brief]
     end
     subgraph SL[Slice team]
         s1[ux card]
         s2[tester: red tests]
         s3[builder: green]
-        s4[access reviewer]
-        s5[refactorer]
+        s4[refactorer]
+        s5[access reviewer, if needed]
     end
     subgraph LT[Learning team]
         l1[retro]
@@ -38,13 +40,14 @@ flowchart TB
         i3[Ticket files: the spec]
     end
     h0 --> p1
-    p1 -->|Fast or Standard| s2
-    p1 -->|Full| p2 --> p3 --> hg1 --> p4 --> s1
-    s1 --> s2 --> s3 --> s4 --> s5
-    s4 -->|FAIL, max 3| s3
+    p1 -->|Fast| s2
+    p1 -->|Standard| p5
+    p1 -->|Full| p2 --> p3 --> hg1 --> p4 --> p5 --> s1
+    s1 --> hg4 --> s2 --> s3 --> s4 --> s5
+    s5 -->|FAIL, max 3| s3
     s5 --> hg2
     hg2 -->|epic done or trigger| l1 --> l2 --> hg3 --> l3
-    hg2 -->|next ticket| s2
+    hg2 -->|merge, next ticket| p1
     l3 -.better roles.-> s3
     l1 -.new tickets.-> h0
     i1 -.guards.-> SL
@@ -55,7 +58,7 @@ flowchart TB
 
 ## Rules
 
-1. The ticket is the spec. One file holds the requirements, the out-of-scope list, "done" and the links. Every role reads the ticket first.
+1. The ticket is the spec. One file holds the requirements, the out-of-scope list, "done" and the links. Each role works from the ticket or from the brief made from it.
 2. Start where the work starts. A typo needs no plan. A rough idea needs a brief. There is no fixed sequence.
 3. Size picks the route. Small work gets a short route.
 4. Plan just in time. Only the next epic gets stories. Later epics stay thin.
@@ -92,23 +95,31 @@ flowchart TD
 
 | Route | Gates | Roles |
 |---|---|---|
-| Fast | done | tester and builder for a bug; refactorer for a chore |
-| Standard | ticket check (optional), done | tester, builder, access reviewer if needed, refactorer |
-| Full | outline, per-epic stories, done | planner, then the Standard roles |
+| Fast | done | tester and builder for a bug; refactorer for a chore; access reviewer if needed |
+| Standard | brief, done | planner, tester, builder, refactorer, access reviewer if needed |
+| Full | outline, then brief and done per ticket | planner, then the Standard roles |
+
+The access review depends on what the diff touches, not on the route.
 
 ## Slice loop
 
 ```mermaid
 flowchart LR
-    T[Ticket ready] --> UX[ux card, if screens]
-    UX --> TE[tester: red tests, lock]
+    T[Ticket ready] --> ST[Branch factory/ticket]
+    ST --> BR[brief, ux card if screens]
+    BR --> GB{{Gate: approve brief}}
+    GB --> TE[tester: red tests, lock]
+    ST -->|Fast bug| TE
+    ST -->|Fast chore| RF
     TE --> BU[builder: green]
-    BU --> AR{Touches access?}
+    BU --> RF[refactorer]
+    RF --> AR{Diff touches access?}
     AR -->|yes| RV[access reviewer]
     RV -->|FAIL, max 3| BU
-    RV -->|PASS| RF
-    AR -->|no| RF[refactorer]
-    RF --> B[built]
+    RV -->|PASS| B[built]
+    AR -->|no| B
+    B --> GD{{Gate: done}}
+    GD --> CL[archive spec, merge, no push]
 ```
 
 ## Ticket tree
@@ -116,18 +127,19 @@ flowchart LR
 ```text
 .factory/tickets/
   epic-<name>/
-    epic-<name>.md              requirements, constraints, done, out of scope
-    story-<name>.md             criteria, status, hitl, after
+    story-<name>.md             criteria, status, route, hitl, after
     story-<name>-result.md      build proof and status
 ```
 
-Status values: `backlog`, `ready`, `built`, `done`. A story with `hitl: true` needs a human step outside code.
+Status values: `backlog`, `ready`, `built`, `done`. A story with `hitl: true` needs a human step outside code. The slice stops and asks for it.
 
 ## Triggers for the retro (besides epic end)
 
 - Three FAIL rounds on one ticket.
 - Two wall blocks or breaches on one ticket, or one open breach.
 - A human asks.
+
+The count covers the last run of the ticket. It restarts after a retro.
 
 ## Walls
 
@@ -158,6 +170,6 @@ The factory stops and asks a human when a trigger fires. A change to `roles.json
 
 ## What exists
 
-All parts above are built. No real ticket has run through them yet. Known gaps: the Fast route skips the access review, the refactorer runs after that review, no step creates a branch or merges, and no step uses `hitl`.
+All parts above are built. No real ticket has run through them yet.
 
 Cut from the earlier plan: `/factory:init`, `/factory:intake`, a separate PRD gate and a gate per ticket. Config has defaults. `openspec init` runs when the first spec is needed.

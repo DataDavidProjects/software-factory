@@ -100,9 +100,13 @@ WALL = ("wall_block", "")
         ([START, WALL, WALL], "2 wall blocks"),
         ([WALL, WALL, START, WALL], ""),
         ([("slice_start", "t2"), WALL, WALL], ""),
+        ([START, ("slice_start", "t2"), WALL, WALL], ""),
+        ([START, WALL, WALL, ("retro_done", "t1")], ""),
+        ([START, WALL, WALL, ("retro_done", "t1"), WALL, WALL], "2 wall blocks"),
+        ([START, ("wall_breach_open", "")], "1 open breaches"),
     ],
 )
-def test_retro_trigger_counts_since_the_ticket_start(
+def test_retro_trigger_counts_only_the_open_window_of_the_ticket(
     tmp_path: Path, rows: list[tuple[str, str]], reason: str
 ) -> None:
     write_events(tmp_path, rows)

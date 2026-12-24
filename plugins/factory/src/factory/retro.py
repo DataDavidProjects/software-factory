@@ -5,6 +5,7 @@ from pathlib import Path
 from factory.events import read_events
 
 Event = dict[str, object]
+BOUNDARY_EVENTS = ("slice_start", "retro_done")
 WALL_EVENTS = ("wall_block", "wall_breach", "wall_breach_open")
 
 
@@ -72,13 +73,18 @@ def ticket_of(event: Event) -> str:
     return str(detail.get("ticket", "")) if isinstance(detail, dict) else ""
 
 
-def is_start_of(event: Event, ticket: str) -> bool:
-    return event.get("event") == "slice_start" and ticket_of(event) == ticket
+def is_boundary(event: Event) -> bool:
+    return event.get("event") in BOUNDARY_EVENTS
 
 
-def since_ticket_start(events: list[Event], ticket: str) -> list[Event]:
-    starts = [index for index, event in enumerate(events) if is_start_of(event, ticket)]
-    return events[starts[-1] :] if starts else []
+def current_ticket_events(events: list[Event], ticket: str) -> list[Event]:
+    # Hooks do not know the ticket, so an event belongs to the last ticket that started.
+    boundaries = [index for index, event in enumerate(events) if is_boundary(event)]
+    own = [index for index in boundaries if ticket_of(events[index]) == ticket]
+    if not own:
+        return []
+    later = [index for index in boundaries if index > own[-1]]
+    return events[own[-1] : later[0] if later else None]
 
 
 def count_of(events: list[Event], name: str) -> int:
@@ -86,7 +92,7 @@ def count_of(events: list[Event], name: str) -> int:
 
 
 def trigger_reason(events: list[Event], ticket: str) -> str:
-    window = since_ticket_start(events, ticket)
+    window = current_ticket_events(events, ticket)
     fails = count_of(window, "review_fail")
     walls = count_of(window, "wall_block") + count_of(window, "wall_breach")
     open_breaches = count_of(window, "wall_breach_open")

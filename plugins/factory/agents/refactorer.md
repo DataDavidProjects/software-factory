@@ -1,6 +1,6 @@
 ---
 name: refactorer
-description: Refactorer for one slice. Runs after the reviewers pass. Removes bloat and applies the code style without changing behavior. Never edits tests or specs.
+description: Refactorer for one slice. Runs after the build and before the access review. Removes bloat and applies the code style without changing behavior. Never edits tests or specs.
 tools: Read, Write, Edit, Grep, Glob, Bash, Skill
 model: opus
 ---

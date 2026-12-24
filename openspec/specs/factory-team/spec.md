@@ -38,15 +38,19 @@ The system SHALL append a role start, a role stop and each block to `.factory/ev
 - **THEN** one `wall_block` event holds the role, the tool and the reason
 
 ### Requirement: The flow has two human gates
-The `/factory:slice` skill SHALL stop for the user after the brief and after the refactor, and SHALL leave the ticket at `built` until the user sets `done`. The retro SHALL NOT follow each slice: the retro SHALL run per epic or on a trigger, and the skill SHALL apply no proposal without the user's decision.
+The `/factory:slice` skill SHALL stop for the user after the brief on the Standard and Full routes, and SHALL stop at `built` on every route until the user sets `done`. The retro SHALL run per epic or on a trigger, and the skill SHALL apply no proposal without the user's decision.
 
 #### Scenario: Retro proposals
 - **WHEN** the retro role ends
 - **THEN** the skill shows `proposals.json` and changes nothing
 
 #### Scenario: Ticket not done
-- **WHEN** the refactor ends and the user has not set `done`
-- **THEN** the retro does not run
+- **WHEN** a ticket is `built` and the user has not set `done`
+- **THEN** the skill does not merge the branch
+
+#### Scenario: Fast route
+- **WHEN** a ticket has the route `fast`
+- **THEN** the skill does not ask for approval of a brief
 
 ### Requirement: Retro proposals carry evidence
 The retro role SHALL write only `findings.json` and `retro.md`, and the proposer SHALL write only `proposals.json`, in `.factory/retros/<id>/`. Each proposal SHALL link to a finding that lists its evidence.
@@ -81,7 +85,7 @@ The guard SHALL check each segment of a shell command, split on `;`, `&` and `|`
 - **THEN** the guard allows it
 
 ### Requirement: One access review, only when needed
-The system SHALL run one access reviewer after the build, only for a slice that touches permissions, personal data, admin, deletion or a new service route. The reviewer SHALL call each action as each real caller and write PASS or FAIL on the first line of `review-access.md`.
+The system SHALL run one access reviewer after the refactor, on every route, when the diff touches permissions, personal data, admin, deletion or a new service route. The reviewer SHALL call each action as each real caller and write PASS or FAIL on the first line of `review-access.md`. A code change after a PASS SHALL cause a new review.
 
 #### Scenario: Forbidden action works
 - **WHEN** a caller without rights completes a forbidden action
@@ -90,6 +94,10 @@ The system SHALL run one access reviewer after the build, only for a slice that 
 #### Scenario: Slice without access rules
 - **WHEN** a slice touches no permission, personal data, admin, deletion or service route
 - **THEN** the flow skips the access review
+
+#### Scenario: Permissions bug on the Fast route
+- **WHEN** a Fast ticket changes a permission check
+- **THEN** the access review runs
 
 ### Requirement: Changes are checked when a role ends
 The system SHALL compare the files with their state at the start of the role. It SHALL send the role back once with the list of changes outside its limits. It SHALL log an open breach if a change remains, and SHALL NOT revert a file itself.

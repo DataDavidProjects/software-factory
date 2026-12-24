@@ -35,6 +35,7 @@ Path: `.factory/tickets/epic-<name>/story-<name>.md`. A ticket without an epic g
 ---
 id: story-<name>
 status: ready
+route: standard
 hitl: false
 after: []
 ---
@@ -43,10 +44,12 @@ after: []
 ## Requirements
 ## Out of scope
 ## Done when
+## Human step
 ```
 
 - `status`: `backlog`, `ready`, `built` or `done`. The planner writes `backlog` or `ready`.
-- `hitl: true` means a person does a step outside code.
+- `route`: `fast` or `standard`. A story of the Full route is `standard`.
+- `hitl: true` means a person does a step outside code. Describe it in `Human step`. Remove that part when `hitl` is `false`.
 - `after` lists ticket ids that must be `done` first.
 
 ## Rules

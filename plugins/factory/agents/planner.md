@@ -36,8 +36,8 @@ Input: the brief, or a clear request.
 1. Read the brief and the code it touches.
 2. Full route: write `.factory/docs/prd.md` (goals, requirements, out of scope) and `.factory/docs/outline.md` (epics in build order, one line each).
 3. Write story files only for the next epic. Path: `.factory/tickets/epic-<name>/story-<name>.md`. Later epics stay one line in the outline.
-4. Standard or Fast route: write one story file in `.factory/tickets/` and no PRD.
-5. Each story file has front matter and four parts. See the template in the `plan` skill.
+4. Set `route` to `fast` or `standard`. On the Standard or Fast route, write one story file in `.factory/tickets/` and no PRD.
+5. Each story file has front matter and three parts, plus `Human step` when `hitl` is `true`. See the template in the `plan` skill.
 6. Size a story as one capability that a person can check end to end. Setup and deploy work belong inside the story that needs them.
 7. Report: the paths and the story order.
 

@@ -2,13 +2,14 @@
 name: slice
 description: Build one ticket with the factory team (test, build, review, refactor). Takes a ticket id and stops at built. Use after /factory:plan.
 ---
-Build one ticket. You are the orchestrator. You call the roles in order and stop at each human gate.
+Build one ticket. You are the orchestrator. You call the roles in order and stop at each human gate. Build one ticket at a time.
 
 ## Setup
 
-- Input: a ticket id. The file is under `.factory/tickets/`. Read it first. Give it to every role.
+- Input: a ticket id. The file is under `.factory/tickets/`. Read it first. Give it to every role except the tester, who gets only the brief.
 - Refuse the ticket if an id in `after` is not `done`. Tell the user which one.
-- If the ticket has no brief, run `factory:planner` in mode slice. Slice files live in `<change dir>/slices/<N>/`. Use `openspec/changes/<change>/` when OpenSpec holds the change. Otherwise use `.factory/<ticket id>/`.
+- If `hitl` is `true`, tell the user the step from the ticket part `Human step`. Ask if it must happen before the build. If yes, wait until the user confirms it. If no, ask for it again at the `built` gate.
+- Slice files live in `<change dir>/slices/<N>/`. Use `openspec/changes/<change>/` when OpenSpec holds the change. Otherwise use `.factory/<ticket id>/`.
 - Project settings are in `.factory/config.json`: `test_command`, `base_ref` (the reuse ref), `knowledge`. If `test_command` is missing, ask the user once and write it.
 - Project limits are in `.factory/roles.json`. They add to the plugin table.
 - Give each role the change dir, the slice number, the knowledge folder and the reuse ref if config names them.
@@ -16,23 +17,26 @@ Build one ticket. You are the orchestrator. You call the roles in order and stop
 
 ## Routes
 
-| Route | Roles |
+The ticket names its `route`. The access review does not depend on the route.
+
+| Route | Steps |
 |---|---|
-| Fast (bug) | tester (one regression test), builder |
-| Fast (chore, refactor) | refactorer only |
-| Standard | all steps below |
+| `fast`, a bug | 1, 3 (one regression test; the ticket is the brief), 4, 6, 7, 8 |
+| `fast`, a chore or refactor | 1, 5, 6, 7, 8 |
+| `standard` | all |
 
 ## Flow
 
-1. `python3 -m factory event slice_start lead --ticket <id>`. Set the ticket status to `ready` if it is not.
-2. For a slice with a screen, run `factory:ux` in mode card. **Gate:** the user approves the brief.
-3. `factory:tester` writes the tests and the red run. Commit the tests. They are now locked.
-4. `factory:builder` makes the tests pass. If it reports a wrong test, return to step 3 with the user.
-5. Run `factory:reviewer` once, only if the slice touches permissions, personal data, admin, deletion or a new service route. It attacks as each real caller and writes `review-access.md`. Skip it for other slices.
-6. If the first line of `review-access.md` is FAIL, run `python3 -m factory event review_fail reviewer --ticket <id>`, send the blocking findings to the builder and run the reviewer again. After 3 rounds, stop, run the retro and ask the user.
-7. `factory:refactorer` cleans the slice. The tests must stay green. For a screen, run `factory:ux` in mode approve on the demo.
-8. Set the ticket status to `built`. **Gate:** the user reads the diff and the result, then sets `done` or gives corrections. Write `<ticket id>-result.md` next to the ticket with the tests, the review verdict and the commits.
-9. Never set `done` yourself. Set it only when the user says so.
+1. **Start.** If the working tree has uncommitted changes, stop and ask the user. Record the current branch as the base. Create the branch `factory/<ticket id>`, or switch to it if it exists. Run `python3 -m factory event slice_start lead --ticket <id>`.
+2. **Brief.** `factory:planner` in mode slice writes `brief.md`. For a screen, run `factory:ux` in mode card too. **Gate:** the user approves the brief.
+3. **Tests.** `factory:tester` writes the tests and the red run. Commit the tests. They are now locked.
+4. **Build.** `factory:builder` makes the tests pass. If it reports a wrong test, return to step 3 with the user.
+5. **Refactor.** `factory:refactorer` cleans the slice. The tests must stay green.
+6. **Access review.** Read `git diff <base>...HEAD`. Run `factory:reviewer` if the diff touches permissions, personal data, admin, deletion or a new service route. This holds for every route, also for a one-line fix. If you are not sure, run it. It attacks as each real caller and writes `review-access.md`.
+   - If the first line is FAIL, run `python3 -m factory event review_fail reviewer --ticket <id>`. Send the blocking findings to the builder, then run the reviewer again. After 3 rounds, stop, run the retro and ask the user.
+   - No role changes code after a PASS. If code changes, review it again.
+7. **Built.** Run the tests. For a screen, run `factory:ux` in mode approve on the demo. Write `<ticket id>-result.md` next to the ticket: tests, review verdict or the reason for no review, and commits. Set the status to `built`. **Gate:** ask the user one question: set `done` and merge into the base, or give corrections. Never set `done` yourself. After corrections, return to step 4.
+8. **Close**, only after the user says done. Set the status to `done`. If the ticket was the last one of an OpenSpec change, archive the change (`/opsx:archive`). Commit. Merge the branch into the base. If the merge has a conflict, abort it and ask the user. Never push.
 
 ## Retro
 
@@ -40,6 +44,8 @@ The retro does not run after each ticket. Run `factory:retro`, then `factory:pro
 - All stories of an epic are `done`.
 - `python3 -m factory retro --ticket <id>` prints a trigger (3 FAIL rounds, 2 wall blocks or an open breach). Check it after each builder round and each wall block.
 - The user asks.
+
+After the retro of a ticket, run `python3 -m factory event retro_done lead --ticket <id>`. This resets the trigger.
 
 Show `proposals.json`. The user sets each status. Run `factory:improver` for the approved items only.
 
