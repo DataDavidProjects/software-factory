@@ -1,0 +1,149 @@
+# Factory process
+
+The factory works like a small dev team. The AI does the work. A human decides what is done.
+
+Source of the ideas: BMAD-METHOD v7 (read from its repo). The factory keeps its own guard, event log and self-improving retro.
+
+## Overview
+
+```mermaid
+flowchart TB
+    subgraph H[Human]
+        h0([Input: idea, bug or ticket])
+        hg1{{Approve outline}}
+        hg2{{Set done}}
+        hg3{{Approve proposals}}
+    end
+    subgraph PL[Planner]
+        p1[Size the work]
+        p2[Clarify: brief]
+        p3[Plan: PRD, epic outline]
+        p4[Write stories for next epic]
+    end
+    subgraph SL[Slice team]
+        s1[ux card]
+        s2[tester: red tests]
+        s3[builder: green]
+        s4[access reviewer]
+        s5[refactorer]
+    end
+    subgraph LT[Learning team]
+        l1[retro]
+        l2[proposer]
+        l3[improver]
+    end
+    subgraph INF[Always on]
+        i1[Guard hook: role walls]
+        i2[Event log and token log]
+        i3[Ticket files: the spec]
+    end
+    h0 --> p1
+    p1 -->|Fast or Standard| s2
+    p1 -->|Full| p2 --> p3 --> hg1 --> p4 --> s1
+    s1 --> s2 --> s3 --> s4 --> s5
+    s4 -->|FAIL, max 3| s3
+    s5 --> hg2
+    hg2 -->|epic done or trigger| l1 --> l2 --> hg3 --> l3
+    hg2 -->|next ticket| s2
+    l3 -.better roles.-> s3
+    l1 -.new tickets.-> h0
+    i1 -.guards.-> SL
+    i2 -.feeds.-> l1
+    i3 -.read by.-> PL
+    i3 -.read by.-> SL
+```
+
+## Rules
+
+1. The ticket is the spec. One file holds the requirements, the out-of-scope list, "done" and the links. Every role reads the ticket first.
+2. Start where the work starts. A typo needs no plan. A rough idea needs a brief. There is no fixed sequence.
+3. Size picks the route. Small work gets a short route.
+4. Plan just in time. Only the next epic gets stories. Later epics stay thin.
+5. A build stops at `built`. Only a human sets `done`.
+6. The retro runs per epic, or when a trigger fires. It does not run per ticket.
+7. Use OpenSpec only when a scenario is the contract (new or changed behavior).
+
+## Routes
+
+```mermaid
+flowchart TD
+    A[Input: idea, bug, chore or ticket] --> B{Size?}
+    B -->|Fast: bug, chore, refactor| F1[Ticket with done criteria]
+    B -->|Standard: one clear feature| S1[Ticket with requirements]
+    B -->|Full: unclear or many parts| C1[planner: clarify to brief]
+    C1 --> C2[planner: PRD and epic outline]
+    C2 --> G1{{Gate: human approves outline}}
+    G1 --> C3[planner: stories for the next epic only]
+    C3 --> S1
+    F1 --> BL
+    S1 --> SP{Behavior changes?}
+    SP -->|yes| OS[OpenSpec change]
+    SP -->|no| BL
+    OS --> BL[Slice loop]
+    BL --> BU[Ticket = built]
+    BU --> G2{{Gate: human sets done}}
+    G2 --> EP{Epic finished or trigger?}
+    EP -->|no| NX[Next ticket]
+    EP -->|yes| RT[Retro, proposer]
+    RT --> G3{{Gate: human approves proposals}}
+    G3 --> IM[Improver edits roles and skills]
+    RT -.new tickets.-> A
+```
+
+| Route | Gates | Roles |
+|---|---|---|
+| Fast | done | builder |
+| Standard | ticket check (optional), done | tester, builder, access reviewer if needed, refactorer |
+| Full | outline, per-epic stories, done | planner, then the Standard roles |
+
+## Slice loop
+
+```mermaid
+flowchart LR
+    T[Ticket ready] --> UX[ux card, if screens]
+    UX --> TE[tester: red tests, lock]
+    TE --> BU[builder: green]
+    BU --> AR{Touches access?}
+    AR -->|yes| RV[access reviewer]
+    RV -->|FAIL, max 3| BU
+    RV -->|PASS| RF
+    AR -->|no| RF[refactorer]
+    RF --> B[built]
+```
+
+## Ticket tree
+
+```text
+.factory/tickets/
+  epic-<name>/
+    epic-<name>.md              requirements, constraints, done, out of scope
+    story-<name>.md             criteria, status, hitl, after
+    story-<name>-result.md      build proof and status
+```
+
+Status values: `backlog`, `ready`, `built`, `done`. A story with `hitl: true` needs a human step outside code.
+
+## Triggers for the retro (besides epic end)
+
+- Three FAIL rounds on one ticket.
+- Two wall blocks on one ticket.
+- A human asks.
+
+## Stop rules
+
+The factory stops and asks a human when a trigger fires. A change to `roles.json` or a guard file needs human approval.
+
+## What exists and what to build
+
+| Part | State |
+|---|---|
+| Guard, event log, token log | built |
+| Slice loop, access reviewer | built |
+| Retro, proposer, improver | built, but runs per slice today |
+| Planner modes `clarify` and `plan` | to build |
+| `/factory:plan` skill (route, brief, PRD, tickets) | to build |
+| Ticket files and status | to build |
+| `/factory:slice` reads the ticket and sets `built` | to build |
+| Retro per epic and triggers | to build |
+
+Cut from the earlier plan: `/factory:init`, `/factory:intake`, a separate PRD gate and a gate per ticket. Config has defaults. `openspec init` runs when the first spec is needed.
