@@ -5,12 +5,14 @@ A Claude Code plugin that works like a small dev team. Each role is a subagent. 
 ## Flow
 
 ```
-(ux) planner ─► tester ─► builder ─► access review (when needed) ─► refactorer ─► "solid"
-                                                                                    │
-        improver ◄─ you approve ◄─ proposer ◄─ retro ◄───────────────────────────┘
+idea ─► /factory:plan ─► ticket ─► /factory:slice ─► built ─► you set done
+        (Fast, Standard   (.factory/   tester ► builder ► access review      │
+         or Full route)    tickets)    (when needed) ► refactorer           │
+                                                                            ▼
+        improver ◄─ you approve ◄─ proposer ◄─ retro (per epic or on a trigger)
 ```
 
-Run it with the skill `/factory:slice`.
+Plan with `/factory:plan`. Build with `/factory:slice <ticket id>`. A build stops at `built`. Only you set `done`. The retro runs when an epic ends, after 3 FAIL rounds, after 2 wall blocks on one ticket, or when you ask. See `docs/process.md` for the diagrams.
 
 ## What is inside
 
@@ -21,7 +23,8 @@ Run it with the skill `/factory:slice`.
 | Guard hook (exit 2 blocks) | `plugins/factory/src/factory/` |
 | Event log, real tokens per role, retro digest | `.factory/events.jsonl`, `python3 -m factory retro` |
 | Project settings | `.factory/config.json` (`test_command`, `base_ref`, `knowledge`) |
-| Flow | `plugins/factory/skills/slice/SKILL.md` |
+| Skills | `plugins/factory/skills/plan/SKILL.md`, `plugins/factory/skills/slice/SKILL.md` |
+| Tickets | `.factory/tickets/epic-<name>/story-<name>.md` (status `backlog`, `ready`, `built`, `done`) |
 
 ## What it reuses
 
@@ -39,6 +42,6 @@ License: Apache-2.0. The pattern comes from the `dimora` project.
 
 ## Next
 
-1. Run one real slice with `/factory:slice`. Record the block counts and what you corrected.
+1. Plan one real ticket with `/factory:plan`, then run it with `/factory:slice`. Record the block counts and what you corrected.
 2. Run the retro. Check that each proposal cites evidence.
 3. From the retro, decide what to add back (evals, stacks, signals). Open an OpenSpec change for each addition that has a spec scenario.

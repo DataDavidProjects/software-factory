@@ -11,6 +11,10 @@ def root_dir() -> Path:
     return Path(os.environ.get("CLAUDE_PROJECT_DIR") or ".")
 
 
+def ticket_detail(ticket: str) -> dict[str, object]:
+    return {"ticket": ticket} if ticket else {}
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="factory")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -19,8 +23,10 @@ def build_parser() -> argparse.ArgumentParser:
     event = sub.add_parser("event")
     event.add_argument("name")
     event.add_argument("role", nargs="?", default="")
+    event.add_argument("--ticket", default="")
     retro = sub.add_parser("retro")
     retro.add_argument("slice_dir", nargs="?")
+    retro.add_argument("--ticket", default="")
     return parser
 
 
@@ -30,9 +36,9 @@ def main(argv: list[str]) -> int:
     if command in ("guard", "role-end", "track"):
         return run_hook([command, *args.rest])
     if command == "event":
-        log_event(root_dir(), args.name, args.role)
+        log_event(root_dir(), args.name, args.role, **ticket_detail(args.ticket))
         return 0
     if command == "retro":
-        print(digest(root_dir(), args.slice_dir))
+        print(digest(root_dir(), args.slice_dir, args.ticket))
         return 0
     return 0

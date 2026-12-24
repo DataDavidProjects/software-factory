@@ -62,7 +62,47 @@ def commit_lines(project_root: Path, events: list[Event]) -> list[str]:
     return ["commits", *(done.stdout.splitlines() or ["  none"])]
 
 
-def digest(project_root: Path, slice_dir: str | None = None) -> str:
+MAX_FAIL_ROUNDS = 3
+MAX_WALL_BLOCKS = 2
+
+
+def ticket_of(event: Event) -> str:
+    detail = event.get("detail")
+    return str(detail.get("ticket", "")) if isinstance(detail, dict) else ""
+
+
+def is_start_of(event: Event, ticket: str) -> bool:
+    return event.get("event") == "slice_start" and ticket_of(event) == ticket
+
+
+def since_ticket_start(events: list[Event], ticket: str) -> list[Event]:
+    starts = [index for index, event in enumerate(events) if is_start_of(event, ticket)]
+    return events[starts[-1] :] if starts else []
+
+
+def count_of(events: list[Event], name: str) -> int:
+    return sum(1 for event in events if event.get("event") == name)
+
+
+def trigger_reason(events: list[Event], ticket: str) -> str:
+    window = since_ticket_start(events, ticket)
+    fails = count_of(window, "review_fail")
+    walls = count_of(window, "wall_block")
+    if fails >= MAX_FAIL_ROUNDS:
+        return f"{fails} FAIL rounds"
+    if walls >= MAX_WALL_BLOCKS:
+        return f"{walls} wall blocks"
+    return ""
+
+
+def ticket_lines(events: list[Event], ticket: str) -> list[str]:
+    if not ticket:
+        return []
+    reason = trigger_reason(events, ticket)
+    return [f"ticket {ticket}", f"  retro trigger: {reason or 'none'}"]
+
+
+def digest(project_root: Path, slice_dir: str | None = None, ticket: str = "") -> str:
     events = read_events(project_root)
     folder = Path(slice_dir) if slice_dir else None
     sections = [
@@ -71,5 +111,6 @@ def digest(project_root: Path, slice_dir: str | None = None) -> str:
         render("tokens by role", tokens_by_role(events)),
         verdict_lines(folder),
         commit_lines(project_root, events),
+        ticket_lines(events, ticket),
     ]
     return "\n".join(line for section in sections for line in section)

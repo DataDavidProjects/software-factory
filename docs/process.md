@@ -92,7 +92,7 @@ flowchart TD
 
 | Route | Gates | Roles |
 |---|---|---|
-| Fast | done | builder |
+| Fast | done | tester and builder for a bug; refactorer for a chore |
 | Standard | ticket check (optional), done | tester, builder, access reviewer if needed, refactorer |
 | Full | outline, per-epic stories, done | planner, then the Standard roles |
 
