@@ -5,6 +5,7 @@ from pathlib import Path
 from factory.events import read_events
 
 Event = dict[str, object]
+WALL_EVENTS = ("wall_block", "wall_breach", "wall_breach_open")
 
 
 def count_by(events: list[Event], key: str) -> Counter[str]:
@@ -17,7 +18,7 @@ def reason_of(event: Event) -> str:
 
 
 def wall_reasons(events: list[Event]) -> Counter[str]:
-    blocks = [event for event in events if event.get("event") == "wall_block"]
+    blocks = [event for event in events if event.get("event") in WALL_EVENTS]
     return Counter(f"{event.get('role', '')}: {reason_of(event)}" for event in blocks)
 
 
@@ -87,7 +88,10 @@ def count_of(events: list[Event], name: str) -> int:
 def trigger_reason(events: list[Event], ticket: str) -> str:
     window = since_ticket_start(events, ticket)
     fails = count_of(window, "review_fail")
-    walls = count_of(window, "wall_block")
+    walls = count_of(window, "wall_block") + count_of(window, "wall_breach")
+    open_breaches = count_of(window, "wall_breach_open")
+    if open_breaches:
+        return f"{open_breaches} open breaches"
     if fails >= MAX_FAIL_ROUNDS:
         return f"{fails} FAIL rounds"
     if walls >= MAX_WALL_BLOCKS:

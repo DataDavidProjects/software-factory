@@ -1,12 +1,21 @@
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from typing import TextIO
 
+from factory.changes import (
+    changed_since,
+    drop_snapshot,
+    load_snapshot,
+    save_snapshot,
+    take_snapshot,
+    work_root,
+)
 from factory.events import log_event
-from factory.rules import Call, decide
-from factory.table import TableError, load_table
+from factory.rules import Call, Decision, change_reason, decide, role_names
+from factory.table import Table, load_table
 from factory.tokens import read_entries, summarize
 
 
@@ -26,14 +35,37 @@ def call_from(data: dict[str, object]) -> Call:
     return Call(role=role, tool=str(data.get("tool_name") or ""), path=path, command=command)
 
 
-def guard(stream: TextIO, errors: TextIO) -> int:
+def is_factory_role(role: str) -> bool:
+    return role.startswith("factory:")
+
+
+def broken_table(role: str, error: Exception) -> Decision:
+    # A table that does not load must not turn the walls off.
+    reason = f"the role table does not load ({error}). Stop and tell the user"
+    return Decision(is_factory_role(role), reason)
+
+
+def decision_for(root: Path, call: Call) -> Decision:
     try:
-        data = dict(json.load(stream))
-        root = project_root(data)
-        call = call_from(data)
-        decision = decide(load_table(plugin_root(), root), call)
-    except (ValueError, TableError, OSError):
+        return decide(load_table(plugin_root(), root), call)
+    except (ValueError, TypeError, re.error, OSError) as error:
+        return broken_table(call.role, error)
+
+
+def read_input(stream: TextIO) -> dict[str, object] | None:
+    try:
+        return dict(json.load(stream))
+    except (ValueError, TypeError):
+        return None
+
+
+def guard(stream: TextIO, errors: TextIO) -> int:
+    data = read_input(stream)
+    if data is None:
         return 0
+    root = project_root(data)
+    call = call_from(data)
+    decision = decision_for(root, call)
     if not decision.blocked:
         return 0
     record_block(root, call, decision.reason)
@@ -55,15 +87,32 @@ def record_block(root: Path, call: Call, reason: str) -> None:
         return
 
 
-def track(stream: TextIO, event: str) -> int:
+def lessons_for(root: Path, role: str) -> str:
+    path = root / ".factory" / "lessons" / f"{role_names(role)}.md"
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def lessons_output(text: str) -> str:
+    context = f"Lessons from earlier work in this project. Follow them.\n\n{text}"
+    detail = {"hookEventName": "SubagentStart", "additionalContext": context}
+    return json.dumps({"hookSpecificOutput": detail})
+
+
+def start_role(data: dict[str, object], output: TextIO) -> None:
+    root = project_root(data)
+    role = str(data.get("agent_type") or "")
+    log_event(root, "role_start", role, session=data.get("session_id"))
+    if not is_factory_role(role):
+        return
+    save_snapshot(str(data.get("agent_id") or ""), take_snapshot(root))
+    lessons = lessons_for(root, role)
+    if lessons:
+        output.write(lessons_output(lessons))
+
+
+def role_start(stream: TextIO, output: TextIO) -> int:
     try:
-        data = dict(json.load(stream))
-        log_event(
-            project_root(data),
-            event,
-            str(data.get("agent_type") or ""),
-            session=data.get("session_id"),
-        )
+        start_role(dict(json.load(stream)), output)
     except (ValueError, OSError):
         return 0
     return 0
@@ -74,24 +123,78 @@ def transcript_path(data: dict[str, object]) -> Path | None:
     return Path(str(text)).expanduser() if text else None
 
 
-def role_end(stream: TextIO) -> int:
+def text_of(path: Path) -> str:
+    return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
+
+
+def table_at_end(root: Path) -> Table:
     try:
-        data = dict(json.load(stream))
-        path = transcript_path(data)
-        usage = summarize(read_entries(path)) if path and path.is_file() else {}
-        role = str(data.get("agent_type") or "")
-        log_event(project_root(data), "role_end", role, agent=data.get("agent_id"), **usage)
+        return load_table(plugin_root(), root)
+    except (ValueError, TypeError, re.error):
+        return load_table(plugin_root(), plugin_root())
+
+
+def find_breaches(root: Path, role: str, agent_id: str) -> list[str]:
+    before = load_snapshot(agent_id)
+    if before is None:
+        return []
+    table = table_at_end(root)
+    top = work_root(root)
+    changed = changed_since(root, before)
+    reasons = [
+        (path, change_reason(table, role, f"/{path}", text_of(top / path))) for path in changed
+    ]
+    return [f"{path}: {reason}" for path, reason in reasons if reason]
+
+
+def breach_message(breaches: list[str]) -> str:
+    rows = "\n".join(f"- {breach}" for breach in breaches)
+    return (
+        f"These changes are outside the limits of your role:\n{rows}\n"
+        "Undo each one that you made, and only those. If you did not make a change, "
+        "or you cannot undo it, leave it and list it in your report under BREACH. "
+        "Do not restore a file from git if it had uncommitted edits before you started: "
+        "that deletes the work of the user. List it under BREACH.\n"
+    )
+
+
+def log_role_end(root: Path, role: str, data: dict[str, object]) -> None:
+    path = transcript_path(data)
+    usage = summarize(read_entries(path)) if path and path.is_file() else {}
+    log_event(root, "role_end", role, agent=data.get("agent_id"), **usage)
+
+
+def end_role(data: dict[str, object], errors: TextIO) -> int:
+    root = project_root(data)
+    role = str(data.get("agent_type") or "")
+    agent_id = str(data.get("agent_id") or "")
+    breaches = find_breaches(root, role, agent_id)
+    second_try = bool(data.get("stop_hook_active"))
+    if breaches:
+        event = "wall_breach_open" if second_try else "wall_breach"
+        log_event(root, event, role, reason="; ".join(breaches)[:1000])
+    if breaches and not second_try:
+        errors.write(breach_message(breaches))
+        return 2
+    drop_snapshot(agent_id)
+    log_role_end(root, role, data)
+    return 0
+
+
+def role_end(stream: TextIO, errors: TextIO) -> int:
+    try:
+        return end_role(dict(json.load(stream)), errors)
     except (ValueError, OSError):
         return 0
-    return 0
 
 
 def run(argv: list[str]) -> int:
-    command = argv[0] if argv else ""
-    if command == "guard":
-        return guard(sys.stdin, sys.stderr)
-    if command == "role-end":
-        return role_end(sys.stdin)
-    if command == "track":
-        return track(sys.stdin, argv[1])
-    return 0
+    match argv[:1]:
+        case ["guard"]:
+            return guard(sys.stdin, sys.stderr)
+        case ["role-start"]:
+            return role_start(sys.stdin, sys.stdout)
+        case ["role-end"]:
+            return role_end(sys.stdin, sys.stderr)
+        case _:
+            return 0

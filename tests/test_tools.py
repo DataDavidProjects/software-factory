@@ -27,10 +27,10 @@ def call(role: str, tool: str, path: str = "", command: str = "") -> Call:
 @pytest.mark.parametrize(
     ("role", "tool", "path", "blocked"),
     [
-        ("proposer", "Write", "/r/slices/1/proposals.json", False),
-        ("proposer", "Write", "/r/slices/1/retro.md", True),
-        ("retro", "Write", "/r/slices/1/findings.json", False),
-        ("retro", "Write", "/r/slices/1/proposals.json", True),
+        ("proposer", "Write", "/r/.factory/retros/e1/proposals.json", False),
+        ("proposer", "Write", "/r/.factory/retros/e1/retro.md", True),
+        ("retro", "Write", "/r/.factory/retros/e1/findings.json", False),
+        ("retro", "Write", "/r/.factory/retros/e1/proposals.json", True),
         ("improver", "Edit", "/r/.claude/agents/slice-builder.md", False),
         ("improver", "Edit", "/r/.factory/roles.json", True),
         ("improver", "Edit", "/r/.claude/hooks/guard.sh", True),

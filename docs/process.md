@@ -126,24 +126,38 @@ Status values: `backlog`, `ready`, `built`, `done`. A story with `hitl: true` ne
 ## Triggers for the retro (besides epic end)
 
 - Three FAIL rounds on one ticket.
-- Two wall blocks on one ticket.
+- Two wall blocks or breaches on one ticket, or one open breach.
 - A human asks.
+
+## Walls
+
+```text
+role starts ─► snapshot of the files + lessons for the role
+   │
+role works ──► guard checks each call        blocked: exit 2 and a reason
+   │
+role ends ───► files compared with snapshot  breach: the role goes back once to undo it
+   │                                         still there: "open breach", the lead stops
+   ▼
+next role
+```
+
+- No role may change `.factory/roles.json` or set a ticket to `built` or `done`.
+- If `.factory/roles.json` does not load, every factory role is blocked.
+- The end check sees files that git tracks, new files that git does not ignore, and all of `.factory/`.
+- Run one role at a time in one working tree.
+
+## Learning files
+
+- `.factory/retros/<epic or ticket id>/`: `findings.json`, `retro.md`, `proposals.json`.
+- `.factory/lessons/<role>.md`: approved lessons. A hook gives them to the role at each start.
 
 ## Stop rules
 
 The factory stops and asks a human when a trigger fires. A change to `roles.json` or a guard file needs human approval.
 
-## What exists and what to build
+## What exists
 
-| Part | State |
-|---|---|
-| Guard, event log, token log | built |
-| Slice loop, access reviewer | built |
-| Retro, proposer, improver | built, but runs per slice today |
-| Planner modes `clarify` and `plan` | to build |
-| `/factory:plan` skill (route, brief, PRD, tickets) | to build |
-| Ticket files and status | to build |
-| `/factory:slice` reads the ticket and sets `built` | to build |
-| Retro per epic and triggers | to build |
+All parts above are built. No real ticket has run through them yet. Known gaps: the Fast route skips the access review, the refactorer runs after that review, no step creates a branch or merges, and no step uses `hitl`.
 
 Cut from the earlier plan: `/factory:init`, `/factory:intake`, a separate PRD gate and a gate per ticket. Config has defaults. `openspec init` runs when the first spec is needed.

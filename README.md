@@ -12,7 +12,7 @@ idea ─► /factory:plan ─► ticket ─► /factory:slice ─► built ─�
         improver ◄─ you approve ◄─ proposer ◄─ retro (per epic or on a trigger)
 ```
 
-Plan with `/factory:plan`. Build with `/factory:slice <ticket id>`. A build stops at `built`. Only you set `done`. The retro runs when an epic ends, after 3 FAIL rounds, after 2 wall blocks on one ticket, or when you ask. See `docs/process.md` for the diagrams.
+Plan with `/factory:plan`. Build with `/factory:slice <ticket id>`. A build stops at `built`. Only you set `done`. The retro runs when an epic ends, after 3 FAIL rounds, after 2 wall blocks or breaches on one ticket, or when you ask. See `docs/process.md` for the diagrams.
 
 ## What is inside
 
@@ -20,7 +20,9 @@ Plan with `/factory:plan`. Build with `/factory:slice <ticket id>`. A build stop
 |---|---|
 | Nine roles (planner, ux, tester, builder, reviewer, refactorer, retro, proposer, improver) | `plugins/factory/agents/*.md` |
 | Role limits (write, read and shell rules) | `plugins/factory/roles.json`, override in `.factory/roles.json` |
-| Guard hook (exit 2 blocks) | `plugins/factory/src/factory/` |
+| Guard hook (checks each call) and end check (compares files when a role ends) | `plugins/factory/src/factory/` |
+| Lessons per role, given at each start | `.factory/lessons/<role>.md` |
+| Retros | `.factory/retros/<id>/` |
 | Event log, real tokens per role, retro digest | `.factory/events.jsonl`, `python3 -m factory retro` |
 | Project settings | `.factory/config.json` (`test_command`, `base_ref`, `knowledge`) |
 | Skills | `plugins/factory/skills/plan/SKILL.md`, `plugins/factory/skills/slice/SKILL.md` |

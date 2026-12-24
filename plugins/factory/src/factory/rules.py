@@ -6,9 +6,14 @@ from factory.table import Role, Table
 
 WRITE_TOOLS = frozenset({"Write", "Edit", "NotebookEdit"})
 READ_TOOLS = frozenset({"Read", "Grep", "Glob"})
-SHELL_WRITE = re.compile(
-    r"(>|(^|\s)(tee|mv|cp|rm|sed\s+-i|git\s+(add|commit|push|checkout|reset))(\s|$))"
+WRITE_COMMAND = re.compile(
+    r"(^|\s)(tee|mv|cp|rm|sed\s+-i|git\s+(add|commit|push|checkout|reset))(\s|$)"
 )
+REDIRECT_TARGET = re.compile(r">+\s*([^\s>]+)")
+QUOTES = str.maketrans({"'": " ", '"': " "})
+CLOSED_STATUS = re.compile(r"^status:\s*(built|done)\s*$", re.MULTILINE)
+ROLE_TABLE_PATH = re.compile(r"(^|/)\.factory/roles\.json$")
+TICKET_PATH = re.compile(r"(^|/)\.factory/tickets/.*\.md$")
 HARMLESS_REDIRECT = re.compile(r"\d*>\s*/dev/null|\d*>&\d")
 SEGMENT_SPLIT = re.compile(r"[;&|]+")
 
@@ -48,7 +53,7 @@ def read_reason(role: Role, path: str) -> str:
 
 
 def segments_of(command: str) -> list[str]:
-    cleaned = HARMLESS_REDIRECT.sub(" ", command)
+    cleaned = HARMLESS_REDIRECT.sub(" ", command).translate(QUOTES)
     return [part.strip() for part in SEGMENT_SPLIT.split(cleaned) if part.strip()]
 
 
@@ -64,12 +69,19 @@ def shell_deny_reason(role: Role, command: str) -> str:
     return ""
 
 
+def written_text(segment: str) -> str:
+    if WRITE_COMMAND.search(segment):
+        return segment
+    return " ".join(REDIRECT_TARGET.findall(segment))
+
+
 def segment_write_reason(role: Role, segment: str) -> str:
-    if not SHELL_WRITE.search(segment):
+    written = written_text(segment)
+    if not written:
         return ""
     if not role.shell_writes:
         return "the role may not change files through the shell"
-    if matches_any(segment, role.write_deny):
+    if matches_any(written, role.write_deny):
         return "the command writes a path the role may not write"
     return ""
 
@@ -106,3 +118,22 @@ def decide(table: Table, call: Call) -> Decision:
         return Decision(False)
     reason = first_reason([reason_for(table.everyone, call), reason_for(role, call)])
     return Decision(bool(reason), reason)
+
+
+def status_reason(path: str, text: str) -> str:
+    if TICKET_PATH.search(path) and CLOSED_STATUS.search(text):
+        return "only the lead sets a ticket to built or done"
+    return ""
+
+
+def role_table_reason(path: str) -> str:
+    # Fixed in code: a role that edits the table could otherwise remove this rule.
+    return "no role may change the role table" if ROLE_TABLE_PATH.search(path) else ""
+
+
+def change_reason(table: Table, call_role: str, path: str, text: str) -> str:
+    role = table.roles.get(role_names(call_role))
+    if role is None:
+        return ""
+    limits = [write_reason(table.everyone, path), write_reason(role, path)]
+    return first_reason([role_table_reason(path), *limits, status_reason(path, text)])

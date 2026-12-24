@@ -1,6 +1,6 @@
 ---
 name: slice
-description: Build one ticket with the factory team: test, build, review, refactor. Takes a ticket id and stops at built. Use after /factory:plan.
+description: Build one ticket with the factory team (test, build, review, refactor). Takes a ticket id and stops at built. Use after /factory:plan.
 ---
 Build one ticket. You are the orchestrator. You call the roles in order and stop at each human gate.
 
@@ -36,9 +36,9 @@ Build one ticket. You are the orchestrator. You call the roles in order and stop
 
 ## Retro
 
-The retro does not run after each ticket. Run `factory:retro`, then `factory:proposer`, when one of these is true:
+The retro does not run after each ticket. Run `factory:retro`, then `factory:proposer`, when one of these is true. Give both roles the output folder `.factory/retros/<epic id or ticket id>/` and the list of ticket ids:
 - All stories of an epic are `done`.
-- `python3 -m factory retro --ticket <id>` prints a trigger (3 FAIL rounds or 2 wall blocks). Check it after each builder round and each wall block.
+- `python3 -m factory retro --ticket <id>` prints a trigger (3 FAIL rounds, 2 wall blocks or an open breach). Check it after each builder round and each wall block.
 - The user asks.
 
 Show `proposals.json`. The user sets each status. Run `factory:improver` for the approved items only.
@@ -54,6 +54,8 @@ Show `proposals.json`. The user sets each status. Run `factory:improver` for the
 ## Rules
 
 - A guard hook limits each role by `roles.json`. Read the block reason and adapt. Never work around it.
+- A second check runs when a role ends. It compares the files with the state at the start. If a report has a BREACH part, stop and show it to the user before the next role.
+- Run one role at a time in one working tree. The end check cannot tell two writers apart. Do not edit files while a role runs.
 - Use the skills that exist: `/opsx:*`, `mattpocock-skills:tdd`, `ponytail:*`, `code-review`, `simplify`, `security-review`. Do not write new skills for what they cover.
 - Evidence beats claims. Run the commands and read the output.
 - Run on the Claude subscription. Never set an API key.

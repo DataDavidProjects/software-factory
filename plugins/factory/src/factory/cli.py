@@ -18,7 +18,7 @@ def ticket_detail(ticket: str) -> dict[str, object]:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="factory")
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("guard", "role-end", "track"):
+    for name in ("guard", "role-start", "role-end"):
         sub.add_parser(name).add_argument("rest", nargs="*")
     event = sub.add_parser("event")
     event.add_argument("name")
@@ -33,7 +33,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str]) -> int:
     args = build_parser().parse_args(argv)
     command = str(args.command)
-    if command in ("guard", "role-end", "track"):
+    if command in ("guard", "role-start", "role-end"):
         return run_hook([command, *args.rest])
     if command == "event":
         log_event(root_dir(), args.name, args.role, **ticket_detail(args.ticket))

@@ -1,17 +1,18 @@
 {
   "patterns": {
     "tests": "(^|[/\\s])(tests?/|__tests__/)|\\.(test|spec)\\.[a-z]+|(^|[/\\s])test_[^/\\s]+\\.py|_test\\.py",
-    "plans": "/(openspec|\\.factory)/",
+    "plans": "(^|[/\\s])(openspec|\\.factory)/",
     "slices": "/slices/",
     "red_log": "/slices/[^/]+/red-run\\.log$",
-    "retro_out": "/slices/[^/]+/(retro\\.md|findings\\.json)$",
-    "verdicts": "/verdicts/",
+    "retro_out": "/\\.factory/retros/[^/]+/(retro\\.md|findings\\.json)$",
     "design": "design\\.md",
     "worktrees": "/\\.claude/worktrees/",
     "env": "\\.env(\\.|$)",
-    "proposals": "/slices/[^/]+/proposals\\.json$",
-    "improvable": "(/\\.claude/(agents|skills)/|/slices/[^/]+/proposals\\.json$)",
-    "guard": "(/\\.claude/hooks/|/hooks/hooks\\.json$|/\\.factory/roles\\.json$|/roles\\.json$|/src/factory/)"
+    "proposals": "/\\.factory/retros/[^/]+/proposals\\.json$",
+    "improvable": "/\\.claude/(agents|skills)/|/plugins/factory/(agents|skills)/|/\\.factory/lessons/|/\\.factory/retros/[^/]+/proposals\\.json$",
+    "guard": "(^|[/\\s])(\\.claude/hooks/|hooks/hooks\\.json|roles\\.json|src/factory/)",
+    "learning": "(^|[/\\s])\\.factory/(lessons|retros)/",
+    "specs": "(^|[/\\s])openspec/"
   },
   "everyone": {
     "read_deny": [
@@ -24,7 +25,9 @@
         "plans"
       ],
       "write_deny": [
-        "tests"
+        "tests",
+        "guard",
+        "learning"
       ]
     },
     "ux": {
@@ -32,16 +35,15 @@
         "plans"
       ],
       "write_deny": [
-        "tests"
+        "tests",
+        "guard",
+        "learning"
       ]
     },
     "tester": {
       "write_allow": [
         "tests",
         "red_log"
-      ],
-      "write_deny": [
-        "plans"
       ],
       "read_deny": [
         "design"
@@ -85,7 +87,8 @@
       ],
       "write_deny": [
         "tests",
-        "guard"
+        "guard",
+        "specs"
       ]
     }
   }

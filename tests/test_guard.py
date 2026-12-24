@@ -34,8 +34,14 @@ def call(role: str, tool: str, path: str = "", command: str = "") -> Call:
         ("reviewer", "Write", "/r/src/a.py", True),
         ("reviewer", "Write", "/r/.claude/worktrees/review-a/src/a.py", False),
         ("retro", "Write", "/r/src/a.py", True),
-        ("retro", "Write", "/r/openspec/changes/x/slices/1/retro.md", False),
+        ("retro", "Write", "/r/.factory/retros/epic-a/retro.md", False),
         ("builder", "Read", "/r/.env.local", True),
+        ("tester", "Write", "/r/.factory/s1/slices/1/red-run.log", False),
+        ("tester", "Write", "/r/openspec/changes/x/slices/1/red-run.log", False),
+        ("planner", "Write", "/r/.factory/roles.json", True),
+        ("ux", "Write", "/r/.factory/lessons/builder.md", True),
+        ("improver", "Edit", "/r/.factory/lessons/builder.md", False),
+        ("improver", "Edit", "/r/plugins/factory/agents/builder.md", False),
     ],
 )
 def test_file_tools(table: Table, role: str, tool: str, path: str, blocked: bool) -> None:
@@ -48,6 +54,11 @@ def test_file_tools(table: Table, role: str, tool: str, path: str, blocked: bool
         ("builder", "sed -i 's/a/b/' tests/test_a.py", True),
         ("builder", "echo x > tests/test_a.py", True),
         ("builder", "uv run pytest tests/", False),
+        ("builder", "pytest tests/ > /tmp/out.log", False),
+        ("builder", 'echo x > "tests/test_a.py"', True),
+        ("builder", "echo x > .factory/tickets/s.md", True),
+        ("tester", "pytest > .factory/s1/slices/1/red-run.log", False),
+        ("improver", "sed -i s/a/b/ openspec/specs/x/spec.md", True),
         ("tester", "cat openspec/changes/x/design.md", True),
         ("retro", "git commit -m x", True),
         ("retro", "echo x > notes.txt", True),
@@ -97,6 +108,18 @@ def test_block_exits_2_and_logs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
 def test_unreadable_input_never_blocks(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("CLAUDE_PLUGIN_ROOT", str(PLUGIN_ROOT))
     assert guard(StringIO("not json"), StringIO()) == 0
+
+
+@pytest.mark.parametrize("text", ["{bad", "[1]", '{"roles": {"builder": {"colour": []}}}'])
+def test_broken_project_table_blocks_roles_but_not_the_user(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, text: str
+) -> None:
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(tmp_path))
+    monkeypatch.setenv("CLAUDE_PLUGIN_ROOT", str(PLUGIN_ROOT))
+    (tmp_path / ".factory").mkdir()
+    (tmp_path / ".factory" / "roles.json").write_text(text)
+    assert guard(hook_input(tmp_path, "factory:builder", "/r/src/a.py"), StringIO()) == 2
+    assert guard(hook_input(tmp_path, "", "/r/src/a.py"), StringIO()) == 0
 
 
 def test_project_table_overrides_a_role(tmp_path: Path) -> None:

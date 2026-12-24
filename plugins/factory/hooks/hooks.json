@@ -9,7 +9,7 @@
       }
     ],
     "SubagentStart": [
-      { "hooks": [ { "type": "command", "command": "PYTHONPATH=\"${CLAUDE_PLUGIN_ROOT}/src\" python3 -m factory track role_start" } ] }
+      { "hooks": [ { "type": "command", "command": "PYTHONPATH=\"${CLAUDE_PLUGIN_ROOT}/src\" python3 -m factory role-start" } ] }
     ],
     "SubagentStop": [
       { "hooks": [ { "type": "command", "command": "PYTHONPATH=\"${CLAUDE_PLUGIN_ROOT}/src\" python3 -m factory role-end" } ] }

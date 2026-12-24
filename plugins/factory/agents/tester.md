@@ -12,7 +12,7 @@ Work:
 1. Read the brief. Read the official documentation of the test framework before you write tests.
 2. Write one test per scenario id. Put the id in the test name.
 3. Run the tests against the current code. Every test must fail for the right reason: the rule is missing. A typo or a missing name is the wrong reason.
-4. Save the run output to `slices/<N>/red-run.log`. Stop. Do not write source code.
+4. Save the run output to `<change dir>/slices/<N>/red-run.log`. Stop. Do not write source code.
 
 Rules:
 - Do not read `design.md` or the source code of this slice. The guard blocks `design.md`.
