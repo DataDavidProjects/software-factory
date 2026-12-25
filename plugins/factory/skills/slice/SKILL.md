@@ -28,10 +28,10 @@ The ticket names its `route`. The access review does not depend on the route.
 ## Flow
 
 1. **Start.** If the working tree has uncommitted changes, stop and ask the user. Record the current branch as the base. Create the branch `factory/<ticket id>`, or switch to it if it exists. Run `python3 -m factory event slice_start lead --ticket <id>`.
-2. **Brief.** `factory:planner` in mode slice writes `brief.md`. For a screen, run `factory:ux` in mode card too. **Gate:** the user approves the brief.
+2. **Brief.** `factory:planner` in mode slice writes `brief.md`. For a screen, run `factory:ux` in mode card too. **Gate:** show the user the scenarios, and each rule in `Practices` with its link. The user approves the brief.
 3. **Tests.** `factory:tester` writes the tests and the red run. Commit the tests. They are now locked.
 4. **Build.** `factory:builder` makes the tests pass. If it reports a wrong test, return to step 3 with the user.
-5. **Refactor.** `factory:refactorer` cleans the slice. The tests must stay green.
+5. **Refactor.** `factory:refactorer` cleans the slice. The tests must stay green. If it reports a broken practice, send it to the builder, then run the refactorer again. If it is still broken, show it at the `built` gate.
 6. **Access review.** Read `git diff <base>...HEAD`. Run `factory:reviewer` if the diff touches permissions, personal data, admin, deletion or a new service route. This holds for every route, also for a one-line fix. If you are not sure, run it. It attacks as each real caller and writes `review-access.md`.
    - If the first line is FAIL, run `python3 -m factory event review_fail reviewer --ticket <id>`. Send the blocking findings to the builder, then run the reviewer again. After 3 rounds, stop, run the retro and ask the user.
    - No role changes code after a PASS. If code changes, review it again.

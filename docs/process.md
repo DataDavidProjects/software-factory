@@ -122,6 +122,16 @@ flowchart LR
     GD --> CL[archive spec, merge, no push]
 ```
 
+## Where best practices come from
+
+| Source | Used by |
+|---|---|
+| Project code and approved lessons | every role |
+| Knowledge folder (`knowledge` in `.factory/config.json`) | every role except the improver |
+| Official documentation on the web | planner, only for what is new to the project |
+
+The planner writes at most five rules with a link and a version in the part `Practices` of the brief. The user approves them with the brief. The builder follows them and the refactorer checks them. The tester and the builder can open a documentation page, but cannot search. The Fast route has no brief, so it has no search.
+
 ## Ticket tree
 
 ```text

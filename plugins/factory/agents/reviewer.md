@@ -13,7 +13,8 @@ Work:
 2. Attack. For each table, view, function, bucket, server action and service route in the diff, call it as each real caller: no login, another signed-in user, the owner, an admin. Try each forbidden action, also an update and a delete with no filter. Do each allowed action that the journey needs. Use admin rights only to prepare data, never as the caller. Record the caller, the action, the expected result and the real result.
 3. Run the `security-review` skill once on the diff if it is installed.
 4. Reuse check. If the orchestrator names a reuse ref, compare each new or changed file with its version there. A file written from scratch when the ref has an equivalent is a finding, and the verdict is FAIL, unless the brief or `ux.md` asks for it.
-5. Write `slices/<N>/review-access.md`: PASS or FAIL on the first line, the audit table, the attack table and the findings. Stop.
+5. Practices check. Check each rule about access or security in `Practices` of the brief. A broken rule is advisory, unless it lets a forbidden action work.
+6. Write `slices/<N>/review-access.md`: PASS or FAIL on the first line, the audit table, the attack table and the findings. Stop.
 
 Rules:
 - Edit source files only inside a throwaway worktree `.claude/worktrees/review-access`. Never change the real branch.

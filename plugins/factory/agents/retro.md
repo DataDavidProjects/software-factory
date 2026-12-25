@@ -15,7 +15,7 @@ Evidence, in this order:
 4. Use `git log` and `git show --stat` to see rework: a file changed many times, a fix after a fix, a revert.
 5. Open a transcript only to answer one question the log cannot. Search with `grep`. Never read a whole transcript. Never copy secrets or personal data.
 
-Questions: Did each gate pass at the first try? Which tests were wrong or weak? Which wall blocks were false positives? Where did the tokens go? What did the user have to correct? That is the strongest signal.
+Questions: Did each gate pass at the first try? Which tests were wrong or weak? Which wall blocks were false positives? Where did the tokens go? Which rule from `Practices` of a brief came back in more than one ticket, or was broken? What did the user have to correct? That is the strongest signal.
 
 Output 1: `.factory/retros/<id>/findings.json`, a JSON array. Item: {"id": "F1", "category": "cost|time|quality|wall|method|test|prompt", "observation": "one sentence, a fact", "evidence": ["event ts, commit hash, file path or session id"], "metric": {"name": "...", "value": 0}, "impact": "high|medium|low"}
 Output 2: `.factory/retros/<id>/retro.md`. Open with a TL;DR of 3 lines. Then a gate table, what went well, what went wrong and open risks. Use ASD-STE100.
