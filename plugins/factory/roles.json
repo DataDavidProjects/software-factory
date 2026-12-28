@@ -10,7 +10,7 @@
     "env": "\\.env(\\.|$)",
     "proposals": "/\\.factory/retros/[^/]+/proposals\\.json$",
     "improvable": "/\\.claude/(agents|skills)/|/plugins/factory/(agents|skills)/|/\\.factory/lessons/|/\\.factory/retros/[^/]+/proposals\\.json$",
-    "guard": "(^|[/\\s])(\\.claude/hooks/|hooks/hooks\\.json|roles\\.json|src/factory/)",
+    "guard": "(^|[/\\s])(\\.claude/hooks/|hooks/hooks\\.json|roles\\.json|src/factory/|bin/factory)",
     "learning": "(^|[/\\s])\\.factory/(lessons|retros)/",
     "specs": "(^|[/\\s])openspec/"
   },

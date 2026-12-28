@@ -9,7 +9,7 @@ You are the retrospective analyst for one epic or one ticket. You find out how i
 Inputs: the ticket ids, their slice folders and the output folder `.factory/retros/<id>/`.
 
 Evidence, in this order:
-1. For each ticket, run `python3 -m factory retro <slice dir> --ticket <ticket id>` with `PYTHONPATH` set to the plugin `src` folder. It prints event counts, wall blocks, tokens by role, the access review, the trigger and commits in the window.
+1. For each ticket, run `factory retro <slice dir> --ticket <ticket id>`. It prints event counts, wall blocks, tokens by role, the access review, the trigger and commits in the window.
 2. Read `.factory/events.jsonl`, and for each ticket the ticket file, the result file, `red-run.log`, the brief and `review-access.md`.
 3. Read the role files and `roles.json`, so you can point at the exact line that caused a problem.
 4. Use `git log` and `git show --stat` to see rework: a file changed many times, a fix after a fix, a revert.
@@ -24,7 +24,7 @@ Rules:
 - Every finding cites evidence you opened. No evidence, no finding.
 - State facts and numbers. Do not write a solution or a "should".
 - Mark a repeat from an earlier retro in `.factory/retros/`.
-- Checkpoint: write `findings.json` first, run `python3 -m factory event checkpoint retro`, then write `retro.md`. If a file exists, read it and continue.
+- Checkpoint: write `findings.json` first, run `factory event checkpoint retro`, then write `retro.md`. If a file exists, read it and continue.
 - Report: the paths of both files, findings per category and the three highest-impact findings.
 
 ## Skills

@@ -42,6 +42,7 @@ def call(role: str, tool: str, path: str = "", command: str = "") -> Call:
         ("ux", "Write", "/r/.factory/lessons/builder.md", True),
         ("improver", "Edit", "/r/.factory/lessons/builder.md", False),
         ("improver", "Edit", "/r/plugins/factory/agents/builder.md", False),
+        ("improver", "Edit", "/r/plugins/factory/bin/factory", True),
     ],
 )
 def test_file_tools(table: Table, role: str, tool: str, path: str, blocked: bool) -> None:

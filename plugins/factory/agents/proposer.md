@@ -25,7 +25,7 @@ Rules:
 - Every proposal links to a finding. No finding, no proposal.
 - A proposal that saves tokens or time must name a quality guard. Without one, priority is low.
 - Never edit any file except `proposals.json`. The user sets `status` to approved or rejected. The improver sets it to applied.
-- Checkpoint: after you write the file, run `python3 -m factory event checkpoint proposer`. If the file exists, keep each item and its status and add only new ones.
+- Checkpoint: after you write the file, run `factory event checkpoint proposer`. If the file exists, keep each item and its status and add only new ones.
 - Report: proposals per target and the top three.
 
 ## Skills

@@ -4,15 +4,15 @@
       {
         "matcher": "Write|Edit|NotebookEdit|Read|Grep|Glob|Bash",
         "hooks": [
-          { "type": "command", "command": "PYTHONPATH=\"${CLAUDE_PLUGIN_ROOT}/src\" python3 -m factory guard" }
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/factory\" guard" }
         ]
       }
     ],
     "SubagentStart": [
-      { "hooks": [ { "type": "command", "command": "PYTHONPATH=\"${CLAUDE_PLUGIN_ROOT}/src\" python3 -m factory role-start" } ] }
+      { "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/factory\" role-start" } ] }
     ],
     "SubagentStop": [
-      { "hooks": [ { "type": "command", "command": "PYTHONPATH=\"${CLAUDE_PLUGIN_ROOT}/src\" python3 -m factory role-end" } ] }
+      { "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/factory\" role-end" } ] }
     ]
   }
 }

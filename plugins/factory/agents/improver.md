@@ -13,7 +13,7 @@ Work, one proposal at a time:
 2. Make exactly the change in `change`, in the file named in `file`. Create `.factory/lessons/<role>.md` if it does not exist. If an old line is given and the file or the old line does not match, set `"status": "blocked"` with a `"note"` and go on.
 3. Run the check named in `quality_guard`. If it fails, undo the edit and set `"status": "blocked"` with the output in `note`.
 4. Commit: `type(object): oneliner`, no push, no attribution line. If git ignores the file, skip the commit and set `"note": "not in git"`. Set `"status": "applied"` and add `"commit": "<hash>"`.
-5. Run `python3 -m factory event checkpoint improver`.
+5. Run `factory event checkpoint improver`.
 
 Rules:
 - Never edit hooks, `roles.json`, a test, a spec or the plugin source. The guard blocks this. If a proposal needs it, set `blocked` with the reason and tell the user.

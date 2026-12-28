@@ -23,7 +23,7 @@ Plan with `/factory:plan`. Build with `/factory:slice <ticket id>`. A build stop
 | Guard hook (checks each call) and end check (compares files when a role ends) | `plugins/factory/src/factory/` |
 | Lessons per role, given at each start | `.factory/lessons/<role>.md` |
 | Retros | `.factory/retros/<id>/` |
-| Event log, real tokens per role, retro digest | `.factory/events.jsonl`, `python3 -m factory retro` |
+| Event log, real tokens per role, retro digest | `.factory/events.jsonl`, `factory retro` |
 | Project settings | `.factory/config.json` (`test_command`, `base_ref`, `knowledge`) |
 | Skills | `plugins/factory/skills/plan/SKILL.md`, `plugins/factory/skills/slice/SKILL.md` |
 | Tickets | `.factory/tickets/epic-<name>/story-<name>.md` (status `backlog`, `ready`, `built`, `done`) |
@@ -38,7 +38,7 @@ Use it when a spec scenario is the contract: work that adds or changes behavior.
 
 ## Test
 
-`uv run pytest`. Python 3.10 or later, standard library only.
+`uv run pytest`. Python 3.10 or later, standard library only. `plugins/factory/bin/factory` finds a good version. If it finds none, the factory roles are blocked.
 
 License: Apache-2.0. The pattern comes from the `dimora` project.
 

@@ -165,7 +165,7 @@ next role
 ```
 
 - No role may change `.factory/roles.json` or set a ticket to `built` or `done`.
-- If `.factory/roles.json` does not load, every factory role is blocked.
+- If `.factory/roles.json` does not load, or the guard cannot run, every factory role is blocked.
 - The end check sees files that git tracks, new files that git does not ignore, and all of `.factory/`.
 - Run one role at a time in one working tree.
 
