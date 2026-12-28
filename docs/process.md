@@ -191,5 +191,3 @@ The factory stops and asks a human when a trigger fires. A change to `roles.json
 ## What exists
 
 All parts above are built. No real ticket has run through them yet.
-
-Cut from the earlier plan: `/factory:init`, `/factory:intake`, a separate PRD gate and a gate per ticket. Config has defaults. `openspec init` runs when the first spec is needed.

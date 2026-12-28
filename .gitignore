@@ -1,6 +1,5 @@
 .DS_Store
 .claude/worktrees/
-.factory-eval.json
 .factory/
 .mypy_cache/
 .pytest_cache/
@@ -8,4 +7,3 @@
 .venv/
 __pycache__/
 dist/
-plugins/factory/evals/results/
