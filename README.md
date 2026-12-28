@@ -22,9 +22,10 @@ Plan with `/factory:plan`. Build with `/factory:slice <ticket id>`. A build stop
 | Role limits (write, read and shell rules) | `plugins/factory/roles.json`, override in `.factory/roles.json` |
 | Guard hook (checks each call) and end check (compares files when a role ends) | `plugins/factory/src/factory/` |
 | Lessons per role, given at each start | `.factory/lessons/<role>.md` |
+| Project skills per role, given at each start | `skills` in `.factory/config.json` |
 | Retros | `.factory/retros/<id>/` |
 | Event log, real tokens per role, retro digest | `.factory/events.jsonl`, `factory retro` |
-| Project settings | `.factory/config.json` (`test_command`, `base_ref`, `knowledge`) |
+| Project settings | `.factory/config.json` (`test_command`, `base_ref`, `knowledge`, `skills`) |
 | Skills | `plugins/factory/skills/plan/SKILL.md`, `plugins/factory/skills/slice/SKILL.md` |
 | Tickets | `.factory/tickets/epic-<name>/story-<name>.md` (status `backlog`, `ready`, `built`, `done`) |
 

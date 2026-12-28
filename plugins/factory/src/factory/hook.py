@@ -15,6 +15,7 @@ from factory.changes import (
 )
 from factory.events import log_event
 from factory.rules import Call, Decision, change_reason, decide, role_names
+from factory.skills import skills_for
 from factory.table import Table, load_table
 from factory.tokens import read_entries, summarize
 
@@ -89,11 +90,16 @@ def record_block(root: Path, call: Call, reason: str) -> None:
 
 def lessons_for(root: Path, role: str) -> str:
     path = root / ".factory" / "lessons" / f"{role_names(role)}.md"
-    return path.read_text(encoding="utf-8") if path.is_file() else ""
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    return f"Lessons from earlier work in this project. Follow them.\n\n{text}" if text else ""
 
 
-def lessons_output(text: str) -> str:
-    context = f"Lessons from earlier work in this project. Follow them.\n\n{text}"
+def context_for(root: Path, role: str) -> str:
+    parts = [skills_for(root, role), lessons_for(root, role)]
+    return "\n\n".join(part for part in parts if part)
+
+
+def context_output(context: str) -> str:
     detail = {"hookEventName": "SubagentStart", "additionalContext": context}
     return json.dumps({"hookSpecificOutput": detail})
 
@@ -105,9 +111,9 @@ def start_role(data: dict[str, object], output: TextIO) -> None:
     if not is_factory_role(role):
         return
     save_snapshot(str(data.get("agent_id") or ""), take_snapshot(root))
-    lessons = lessons_for(root, role)
-    if lessons:
-        output.write(lessons_output(lessons))
+    context = context_for(root, role)
+    if context:
+        output.write(context_output(context))
 
 
 def role_start(stream: TextIO, output: TextIO) -> int:

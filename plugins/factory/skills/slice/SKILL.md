@@ -10,7 +10,7 @@ Build one ticket. You are the orchestrator. You call the roles in order and stop
 - Refuse the ticket if an id in `after` is not `done`. Tell the user which one.
 - If `hitl` is `true`, tell the user the step from the ticket part `Human step`. Ask if it must happen before the build. If yes, wait until the user confirms it. If no, ask for it again at the `built` gate.
 - Slice files live in `<change dir>/slices/<N>/`. Use `openspec/changes/<change>/` when OpenSpec holds the change. Otherwise use `.factory/<ticket id>/`.
-- Project settings are in `.factory/config.json`: `test_command`, `base_ref` (the reuse ref), `knowledge`. If `test_command` is missing, ask the user once and write it.
+- Project settings are in `.factory/config.json`: `test_command`, `base_ref` (the reuse ref), `knowledge`, `skills` (role to skill names, given to each role by a hook). If `test_command` is missing, ask the user once and write it.
 - Project limits are in `.factory/roles.json`. They add to the plugin table.
 - Give each role the change dir, the slice number, the knowledge folder and the reuse ref if config names them.
 - The plugin puts the `factory` command on the PATH. Run `factory retro` once before the first role. If it fails, stop and tell the user: the walls need it.

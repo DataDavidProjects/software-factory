@@ -132,6 +132,16 @@ flowchart LR
 
 The planner writes at most five rules with a link and a version in the part `Practices` of the brief. The user approves them with the brief. The builder follows them and the refactorer checks them. The tester and the builder can open a documentation page, but cannot search. The Fast route has no brief, so it has no search.
 
+## Project skills
+
+The nine roles stay the same in each project. The skills change. `.factory/config.json` maps a role to skill names:
+
+```json
+{"skills": {"ux": ["ui-review"], "builder": ["ui-build", "shadcn"]}}
+```
+
+The first `/factory:plan` proposes the map and the user approves it. A hook gives each role its list at each start. Create a new agent only for work that needs other rights, other tools or an independent view.
+
 ## Ticket tree
 
 ```text
@@ -154,7 +164,7 @@ The count covers the last run of the ticket. It restarts after a retro.
 ## Walls
 
 ```text
-role starts ─► snapshot of the files + lessons for the role
+role starts ─► snapshot of the files + skills and lessons for the role
    │
 role works ──► guard checks each call        blocked: exit 2 and a reason
    │

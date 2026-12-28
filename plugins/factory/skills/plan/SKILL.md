@@ -4,6 +4,21 @@ description: Turn an idea, a bug or a chore into tickets of the right size. Pick
 ---
 Plan the work. You are the orchestrator. Use the `factory:planner` role and stop at the human gate.
 
+## Skills map
+
+Do this once per project, only when `.factory/config.json` has no `skills` key.
+
+1. Look at the stack (manifest and folders). Look at the skills in `.claude/skills/` and at the installed skills that you can see.
+2. Propose a map from role to skills, with one reason per skill. Give at most three skills to a role. Use only skills that exist, with their exact names.
+3. Do not list a skill that the role file already names. Do not list the improver: it has no Skill tool.
+4. **Gate:** the user approves or changes the map. Then write it and keep the other keys. If no skill fits, or the user wants none, write `"skills": {}`.
+
+```json
+{"skills": {"ux": ["<skill>"], "builder": ["<skill>", "<plugin>:<skill>"]}}
+```
+
+A hook gives each role its list at each start. If a type of work has no skill, tell the user. Do not write a new skill or a new agent here.
+
 ## Size the work
 
 State the route and the reason first. The user can override it.

@@ -126,3 +126,23 @@ def test_role_gets_its_own_lessons_at_start(repo: Path) -> None:
     context = json.loads(start("builder"))["hookSpecificOutput"]["additionalContext"]
     assert "Reuse the date helper." in context
     assert start("tester") == ""
+
+
+def test_role_gets_its_own_skills_and_its_lessons_at_start(repo: Path) -> None:
+    put(repo, ".factory/config.json", '{"skills": {"builder": ["ui-build", "shadcn"]}}')
+    put(repo, ".factory/lessons/builder.md", "Reuse the date helper.\n")
+    context = json.loads(start("builder"))["hookSpecificOutput"]["additionalContext"]
+    assert "- ui-build\n- shadcn" in context
+    assert "Reuse the date helper." in context
+    assert start("tester") == ""
+
+
+@pytest.mark.parametrize(
+    "config", ["{bad", "[1]", '{"skills": ["x"]}', '{"skills": {"builder": "ui-build"}}']
+)
+def test_broken_skills_map_is_reported_and_keeps_the_lessons(repo: Path, config: str) -> None:
+    put(repo, ".factory/config.json", config)
+    put(repo, ".factory/lessons/builder.md", "Reuse the date helper.\n")
+    context = json.loads(start("builder"))["hookSpecificOutput"]["additionalContext"]
+    assert "skills map in .factory/config.json does not load" in context
+    assert "Reuse the date helper." in context
