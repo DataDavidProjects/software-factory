@@ -99,8 +99,8 @@ def context_for(root: Path, role: str) -> str:
     return "\n\n".join(part for part in parts if part)
 
 
-def context_output(context: str) -> str:
-    detail = {"hookEventName": "SubagentStart", "additionalContext": context}
+def context_output(event: str, context: str) -> str:
+    detail = {"hookEventName": event, "additionalContext": context}
     return json.dumps({"hookSpecificOutput": detail})
 
 
@@ -113,7 +113,7 @@ def start_role(data: dict[str, object], output: TextIO) -> None:
     save_snapshot(str(data.get("agent_id") or ""), take_snapshot(root))
     context = context_for(root, role)
     if context:
-        output.write(context_output(context))
+        output.write(context_output("SubagentStart", context))
 
 
 def role_start(stream: TextIO, output: TextIO) -> int:
@@ -121,6 +121,14 @@ def role_start(stream: TextIO, output: TextIO) -> int:
         start_role(dict(json.load(stream)), output)
     except (ValueError, OSError):
         return 0
+    return 0
+
+
+def session_start(stream: TextIO, output: TextIO) -> int:
+    root = project_root(read_input(stream) or {})
+    if (root / ".factory").is_dir():
+        router = (plugin_root() / "router.md").read_text(encoding="utf-8")
+        output.write(context_output("SessionStart", router))
     return 0
 
 
@@ -200,6 +208,8 @@ def run(argv: list[str]) -> int:
             return guard(sys.stdin, sys.stderr)
         case ["role-start"]:
             return role_start(sys.stdin, sys.stdout)
+        case ["session-start"]:
+            return session_start(sys.stdin, sys.stdout)
         case ["role-end"]:
             return role_end(sys.stdin, sys.stderr)
         case _:

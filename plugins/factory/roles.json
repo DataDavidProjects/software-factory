@@ -12,7 +12,8 @@
     "improvable": "/\\.claude/(agents|skills)/|/plugins/factory/(agents|skills)/|/\\.factory/lessons/|/\\.factory/retros/[^/]+/proposals\\.json$",
     "guard": "(^|[/\\s])(\\.claude/hooks/|hooks/hooks\\.json|roles\\.json|src/factory/|bin/factory)",
     "learning": "(^|[/\\s])\\.factory/(lessons|retros)/",
-    "specs": "(^|[/\\s])openspec/"
+    "specs": "(^|[/\\s])openspec/",
+    "risky": "(?i)auth(?!ors?\\b)|login|password|permission|payment|checkout|billing|stripe|privacy|migration|schema|\\.sql$|(^|/)(admin|api)/"
   },
   "everyone": {
     "read_deny": [
@@ -89,6 +90,16 @@
         "tests",
         "guard",
         "specs"
+      ]
+    },
+    "syncer": {
+      "write_allow": [
+        "plans"
+      ],
+      "write_deny": [
+        "tests",
+        "guard",
+        "learning"
       ]
     }
   }

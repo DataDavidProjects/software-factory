@@ -80,7 +80,16 @@ def build_table(raw: dict[str, object]) -> Table:
     return Table(roles=roles, everyone=everyone)
 
 
-def load_table(plugin_root: Path, project_root: Path) -> Table:
+def merged_tables(plugin_root: Path, project_root: Path) -> dict[str, object]:
     base = read_json(plugin_root / "roles.json")
     extra = read_json(project_root / ".factory" / "roles.json")
-    return build_table(merge_tables(base, extra))
+    return merge_tables(base, extra)
+
+
+def load_table(plugin_root: Path, project_root: Path) -> Table:
+    return build_table(merged_tables(plugin_root, project_root))
+
+
+def load_pattern(plugin_root: Path, project_root: Path, name: str) -> re.Pattern[str]:
+    patterns = as_map(merged_tables(plugin_root, project_root)["patterns"])
+    return re.compile(str(patterns[name]))

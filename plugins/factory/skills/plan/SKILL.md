@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Turn an idea, a bug or a chore into tickets of the right size. Picks the Fast, Standard or Full route, writes a brief, PRD, outline and story files, and stops at the outline gate. Use before /factory:slice.
+description: Turn an idea, a bug or a chore into tickets of the right size. Picks the Live, Fast, Standard or Full route, writes a brief, PRD, outline and story files, and stops at the outline gate. Use before /factory:slice.
 ---
 Plan the work. You are the orchestrator. Use the `factory:planner` role and stop at the human gate.
 
@@ -21,13 +21,20 @@ A hook gives each role its list at each start. If a type of work has no skill, t
 
 ## Size the work
 
-State the route and the reason first. The user can override it.
+State the route and the reason first. The user can override it. Pick the lightest route that is safe. If two routes fit, pick the lighter one.
+
+First run `factory drift`. If it lists commits, run `factory:sync` before you plan a Standard or Full route.
 
 | Route | Use for | Planner output |
 |---|---|---|
+| Live | small, visible and easy to undo: copy, style, layout, feedback on a page | none: follow `factory:live`, no ticket |
 | Fast | bug with a known cause, chore, refactor | one story file |
 | Standard | one clear feature | one story file, plus an OpenSpec change if behavior changes |
 | Full | unclear work or many parts | brief, PRD, outline, then stories for the next epic |
+
+**If the look is not settled, start Live.** Build a rough version with the user and change it until the user accepts it. Then sync, and write tickets only for the parts that need tests, data or access rules.
+
+**One story is one slice.** If a story needs more than one slice, split it or use the Full route.
 
 ## Full route
 
@@ -71,4 +78,5 @@ after: []
 
 - Use OpenSpec only when a scenario is the contract. Skip it for bugs, refactors and chores.
 - Do not write code or tests in this skill.
+- After the first ticket of a project, run `factory synced` if `factory drift` says `no sync point`.
 - Run on the Claude subscription. Never set an API key.

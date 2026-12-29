@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from factory.events import read_events
-from factory.hook import role_end, role_start
+from factory.hook import role_end, role_start, session_start
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[1] / "plugins" / "factory"
 TICKET = ".factory/tickets/story-a.md"
@@ -69,6 +69,7 @@ def end(role: str, again: bool = False) -> tuple[int, str]:
         ("builder", TICKET, "changed\n", 2),
         ("planner", TICKET, "---\nstatus: backlog\n---\n", 0),
         ("planner", TICKET, "---\nstatus: done\n---\n", 2),
+        ("syncer", TICKET, "---\nstatus: built\n---\n", 2),
     ],
 )
 def test_change_is_checked_when_the_role_ends(
@@ -119,6 +120,21 @@ def test_open_breach_is_logged_and_does_not_loop(repo: Path) -> None:
     assert end("builder")[0] == 2
     assert end("builder", again=True)[0] == 0
     assert "wall_breach_open" in [e["event"] for e in read_events(repo)]
+
+
+def test_session_gets_the_router_only_in_a_factory_project(
+    repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    output = StringIO()
+    session_start(StringIO("{}"), output)
+    detail = json.loads(output.getvalue())["hookSpecificOutput"]
+    assert detail["hookEventName"] == "SessionStart"
+    assert "factory:live" in detail["additionalContext"]
+
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(tmp_path))
+    other = StringIO()
+    session_start(StringIO("{}"), other)
+    assert other.getvalue() == ""
 
 
 def test_role_gets_its_own_lessons_at_start(repo: Path) -> None:

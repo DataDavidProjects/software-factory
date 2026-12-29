@@ -27,7 +27,7 @@ The ticket names its `route`. The access review does not depend on the route.
 
 ## Flow
 
-1. **Start.** If the working tree has uncommitted changes, stop and ask the user. Record the current branch as the base. Create the branch `factory/<ticket id>`, or switch to it if it exists. Run `factory event slice_start lead --ticket <id>`.
+1. **Start.** If the working tree has uncommitted changes, stop and ask the user. For a new branch, run `factory drift`. If it lists commits, run `factory:sync` first. Record the current branch as the base. Create the branch `factory/<ticket id>`, or switch to it if it exists. Run `factory event slice_start lead --ticket <id>`.
 2. **Brief.** `factory:planner` in mode slice writes `brief.md`. For a screen, run `factory:ux` in mode card too. **Gate:** show the user the scenarios, and each rule in `Practices` with its link. The user approves the brief.
 3. **Tests.** `factory:tester` writes the tests and the red run. Commit the tests. They are now locked.
 4. **Build.** `factory:builder` makes the tests pass. If it reports a wrong test, return to step 3 with the user.
@@ -35,8 +35,8 @@ The ticket names its `route`. The access review does not depend on the route.
 6. **Access review.** Read `git diff <base>...HEAD`. Run `factory:reviewer` if the diff touches permissions, personal data, admin, deletion or a new service route. This holds for every route, also for a one-line fix. If you are not sure, run it. It attacks as each real caller and writes `review-access.md`.
    - If the first line is FAIL, run `factory event review_fail reviewer --ticket <id>`. Send the blocking findings to the builder, then run the reviewer again. After 3 rounds, stop, run the retro and ask the user.
    - No role changes code after a PASS. If code changes, review it again.
-7. **Built.** Run the tests. For a screen, run `factory:ux` in mode approve on the demo. Write `<ticket id>-result.md` next to the ticket: tests, review verdict or the reason for no review, and commits. Set the status to `built`. **Gate:** ask the user one question: set `done` and merge into the base, or give corrections. Never set `done` yourself. After corrections, return to step 4.
-8. **Close**, only after the user says done. Set the status to `done`. If the ticket was the last one of an OpenSpec change, archive the change (`/opsx:archive`). Commit. Merge the branch into the base. If the merge has a conflict, abort it and ask the user. Never push.
+7. **Built.** Run the tests. For a screen, run `factory:ux` in mode approve on the demo. Write `<ticket id>-result.md` next to the ticket: tests, review verdict or the reason for no review, and commits. Set the status to `built`. **Gate:** ask the user one question: set `done` and merge into the base, or give corrections. Never set `done` yourself. If the corrections are small and visible, make them as `factory:live` says, on this branch, then run `factory:sync`. Otherwise return to step 4.
+8. **Close**, only after the user says done. Set the status to `done`. If the ticket was the last one of an OpenSpec change, archive the change (`/opsx:archive`). Run `factory synced`. Commit. Merge the branch into the base. If the merge has a conflict, abort it and ask the user. Never push.
 
 ## Retro
 

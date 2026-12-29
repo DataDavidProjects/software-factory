@@ -8,6 +8,9 @@
         ]
       }
     ],
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/factory\" session-start" } ] }
+    ],
     "SubagentStart": [
       { "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/factory\" role-start" } ] }
     ],

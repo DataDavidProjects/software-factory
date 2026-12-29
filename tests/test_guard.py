@@ -43,6 +43,10 @@ def call(role: str, tool: str, path: str = "", command: str = "") -> Call:
         ("improver", "Edit", "/r/.factory/lessons/builder.md", False),
         ("improver", "Edit", "/r/plugins/factory/agents/builder.md", False),
         ("improver", "Edit", "/r/plugins/factory/bin/factory", True),
+        ("syncer", "Edit", "/r/.factory/tickets/story-a.md", False),
+        ("syncer", "Edit", "/r/openspec/specs/x/spec.md", False),
+        ("syncer", "Edit", "/r/src/app.py", True),
+        ("syncer", "Edit", "/r/tests/test_a.py", True),
     ],
 )
 def test_file_tools(table: Table, role: str, tool: str, path: str, blocked: bool) -> None:

@@ -5,6 +5,8 @@ A Claude Code plugin that works like a small dev team. Each role is a subagent. 
 ## Flow
 
 ```
+small, visible change ─► /factory:live ─► commit ─► /factory:sync (tickets and specs catch up)
+
 idea ─► /factory:plan ─► ticket ─► /factory:slice ─► built ─► you set done
         (Fast, Standard   (.factory/   tester ► builder ► refactorer         │
          or Full route)    tickets)    ► access review (when needed)        │
@@ -12,13 +14,16 @@ idea ─► /factory:plan ─► ticket ─► /factory:slice ─► built ─�
         improver ◄─ you approve ◄─ proposer ◄─ retro (per epic or on a trigger)
 ```
 
-Plan with `/factory:plan`. Build with `/factory:slice <ticket id>`. A build stops at `built`. Only you set `done`. The retro runs when an epic ends, after 3 FAIL rounds, after 2 wall blocks or breaches on one ticket, or when you ask. See `docs/process.md` for the diagrams.
+In a project with a `.factory/` folder you can just type a request: the router picks the route and says it in one line. Say `fast`, `ticket` or `full` to change it.
+
+Use `/factory:live` for fast changes: no ticket, no roles, no gates. Run `/factory:sync` after it. Plan deep work with `/factory:plan`. Build with `/factory:slice <ticket id>`. A build stops at `built`. Only you set `done`. The retro runs when an epic ends, after 3 FAIL rounds, after 2 wall blocks or breaches on one ticket, or when you ask. See `docs/process.md` for the diagrams.
 
 ## What is inside
 
 | Part | File |
 |---|---|
-| Nine roles (planner, ux, tester, builder, reviewer, refactorer, retro, proposer, improver) | `plugins/factory/agents/*.md` |
+| Router: picks the route for each request, given at each session start | `plugins/factory/router.md` |
+| Ten roles (planner, ux, tester, builder, reviewer, refactorer, retro, proposer, improver, syncer) | `plugins/factory/agents/*.md` |
 | Role limits (write, read and shell rules) | `plugins/factory/roles.json`, override in `.factory/roles.json` |
 | Guard hook (checks each call) and end check (compares files when a role ends) | `plugins/factory/src/factory/` |
 | Lessons per role, given at each start | `.factory/lessons/<role>.md` |
@@ -26,7 +31,8 @@ Plan with `/factory:plan`. Build with `/factory:slice <ticket id>`. A build stop
 | Retros | `.factory/retros/<id>/` |
 | Event log, real tokens per role, retro digest | `.factory/events.jsonl`, `factory retro` |
 | Project settings | `.factory/config.json` (`test_command`, `base_ref`, `knowledge`, `skills`) |
-| Skills | `plugins/factory/skills/plan/SKILL.md`, `plugins/factory/skills/slice/SKILL.md` |
+| Skills | `live`, `plan`, `slice` and `sync` in `plugins/factory/skills/` |
+| Drift between the code and the plan | `factory drift`, `factory synced`, `.factory/sync.json` |
 | Tickets | `.factory/tickets/epic-<name>/story-<name>.md` (status `backlog`, `ready`, `built`, `done`) |
 
 ## What it reuses

@@ -95,11 +95,40 @@ flowchart TD
 
 | Route | Gates | Roles |
 |---|---|---|
+| Live | none | none: the lead works directly with the user |
 | Fast | done | tester and builder for a bug; refactorer for a chore; access reviewer if needed |
 | Standard | brief, done | planner, tester, builder, refactorer, access reviewer if needed |
 | Full | outline, then brief and done per ticket | planner, then the Standard roles |
 
 The access review depends on what the diff touches, not on the route.
+
+## Router
+
+A hook gives `router.md` to each session of a project that has a `.factory/` folder. The lead picks the first line that fits:
+
+```text
+request ─► risky (login, payment, personal data, deletion, database, API)? ─► ticket
+       ─► small, visible, easy to undo?                                    ─► Live
+       ─► bug with a known cause, or a chore?                              ─► Fast
+       ─► one clear feature?                                               ─► Standard
+       ─► else                                                             ─► Full
+```
+
+Risk comes before size. The lead says the route in one line, and the user can change it with one word. `factory drift` marks files with a risky name, so the sync finds risky work that Live missed. A project can set its own names with the pattern `risky` in `.factory/roles.json`.
+
+## Fast work and sync
+
+```text
+LIVE (explore)            SYNC (catch up)                 TICKET (deep work)
+small, visible changes ─► the syncer updates tickets ───► tests, data, access rules
+no ticket, no roles       and specs from the code
+                          one gate: you approve
+```
+
+- `factory drift` lists the code commits since the last sync. It uses git, not a model.
+- `/factory:plan` and `/factory:slice` check the drift before deep work starts.
+- The syncer never changes code. If the code breaks a safety, privacy, legal or payment rule, it keeps the rule and asks.
+- Live work stops at login, permissions, personal data, payment, deletion, a schema or a service route. These need a ticket.
 
 ## Slice loop
 
@@ -134,7 +163,7 @@ The planner writes at most five rules with a link and a version in the part `Pra
 
 ## Project skills
 
-The nine roles stay the same in each project. The skills change. `.factory/config.json` maps a role to skill names:
+The ten roles stay the same in each project. The skills change. `.factory/config.json` maps a role to skill names:
 
 ```json
 {"skills": {"ux": ["ui-review"], "builder": ["ui-build", "shadcn"]}}
@@ -190,4 +219,4 @@ The factory stops and asks a human when a trigger fires. A change to `roles.json
 
 ## What exists
 
-All parts above are built. No real ticket has run through them yet.
+All parts above are built. In the first real project, one ticket ran five slices and then the user continued without the factory. The Live route and the sync come from that run.
